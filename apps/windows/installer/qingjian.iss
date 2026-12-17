@@ -24,7 +24,7 @@
 #ifndef AppVersionNumeric
   #define AppVersionNumeric AppVersion
 #endif
-# 二创发布前：产品名可按需再改；发行商与主页已填作者信息。
+; 二创发布前：产品名可按需再改；发行商与主页已填作者信息。
 #define AppName "Qingjian Translate"
 #define Publisher "jeray.zhao"
 #define WebsiteUrl "https://github.com/nooneknow67"

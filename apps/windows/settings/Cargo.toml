@@ -1,7 +1,7 @@
 [package]
 name = "qingjian-windows-settings"
 description = "Windows 输入法的设置界面：左侧导航栏 + 各分节表单，读写 %APPDATA%\\Qingjian\\config.toml，对齐 macOS 偏好设置"
-version = "0.4.3-dev"
+version = "0.4.4-dev"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
@@ -37,6 +37,7 @@ rfd = "0.18"
 
 [target."cfg(windows)".build-dependencies]
 winresource = "0.1.31"
+
 # 自包含部署 Windows App Runtime（Windows 10 上框架依赖的引导用不了，见 build.rs 与 docs\notes\windows-win10.md）
 windows-reactor-setup = "0.100"
 
