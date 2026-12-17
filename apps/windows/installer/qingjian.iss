@@ -80,11 +80,10 @@ Source: "{#Target}\release\qingjian_tsf.dll";      DestDir: "{app}"; DestName: "
 Source: "{#Target}\i686-pc-windows-msvc\release\qingjian_tsf.dll"; DestDir: "{app}"; DestName: "{#TsfDll32}"; Flags: ignoreversion uninsrestartdelete
 Source: "{#Target}\release\qingjian-settings.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#Target}\release\qingjian-clipboard.exe"; DestDir: "{app}"; Flags: ignoreversion
-; 旧版设置程序（WinUI）留一个版本作回退，下个版本删掉它与下面的运行时
-Source: "{#Target}\release\qingjian-settings-legacy.exe"; DestDir: "{app}"; Flags: ignoreversion
-; 旧版设置程序自带一份 Windows App Runtime（自包含部署：Windows 10 上机器装的框架包用不了，见 docs\notes\windows-win10.md）；
-; 文件由 build.ps1 按 settings-runtime.txt 从 target\release 挑进 target\installer\settings-runtime，必须与 exe 同级。
-Source: "{#Target}\installer\settings-runtime\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+; 旧版（WinUI）设置程序已从发布包移除：右键/开始菜单只打开新设置（qingjian-settings.exe），避免误触旧界面。
+; 源码仍保留在 apps\windows\settings，需要回退时再把下面两行与 settings-runtime 恢复。
+; Source: "{#Target}\release\qingjian-settings-legacy.exe"; DestDir: "{app}"; Flags: ignoreversion
+; Source: "{#Target}\installer\settings-runtime\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "{#Repo}\apps\windows\tsf\resources\qingjian.ico"; DestDir: "{app}"; Flags: ignoreversion
 ; —— 随包生成数据（只装运行时要的 .qj / .tsv，不装 dev 中间产物）——
 ; 随包词库从词库仓库取（tools\release\dicts.lock，data-fetch.sh 解到 data\generated），换随包词库要同步这几行与 build.ps1
@@ -126,7 +125,6 @@ Source: "{#Target}\release\qingjian-server.exe";   DestDir: "{app}"; Flags: igno
 
 [Icons]
 Name: "{group}\{#AppName} 设置"; Filename: "{app}\qingjian-settings.exe"; IconFilename: "{app}\qingjian.ico"
-Name: "{group}\{#AppName} 旧版设置"; Filename: "{app}\qingjian-settings-legacy.exe"; IconFilename: "{app}\qingjian.ico"
 Name: "{group}\卸载 {#AppName}"; Filename: "{uninstallexe}"
 ; 登录自启：登录时 Explorer 走 ShellExecute 拉起本快捷方式 → AppInfo 授予 uiAccess，候选窗才能盖过商店 / 任务栏搜索。
 ; 用 {commonstartup}（所有用户「启动」文件夹）而非 {userstartup}：本安装器是 admin 机器级安装，

@@ -185,7 +185,9 @@ impl StatusSink for UiHandle {
     }
 
     fn open_legacy_settings(&self) {
-        launch_sibling("qingjian-settings-legacy.exe");
+        // 旧版（WinUI）设置程序已从发布包移除；该入口保留仅为兼容旧协议，不再启动任何程序。
+        tracing::warn!("legacy settings entry is disabled; opening the new settings instead");
+        open_settings();
     }
 
     fn open_download(&self) {

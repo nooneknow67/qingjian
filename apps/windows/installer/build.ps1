@@ -72,7 +72,7 @@ if ($absent.Count -gt 0) {
     throw "缺产品数据：$($absent -join ', ')"
 }
 
-# 1) 构建产物：Server、DLL（64 / 32 位）、设置程序、旧版设置程序。
+# 1) 构建产物：Server、DLL（64 / 32 位）、设置程序、剪贴板。旧版 WinUI 设置程序（qingjian-windows-settings）不再进发布包。
 if (-not $SkipBuild) {
     Write-Host '构建 release 产物…' -ForegroundColor Cyan
     Push-Location $Repo
@@ -83,7 +83,7 @@ if (-not $SkipBuild) {
             if (git status --porcelain 2>$null) { $build = "$build+" }
             $env:QINGJIAN_BUILD = "$build · $(Get-Date -Format yyyy-MM-dd)"
         }
-        cargo build --release --locked -p qingjian-windows-server -p qingjian-windows-tsf -p qingjian-settings -p qingjian-clipboard-app -p qingjian-windows-settings -p qingjian-settings
+        cargo build --release --locked -p qingjian-windows-server -p qingjian-windows-tsf -p qingjian-settings -p qingjian-clipboard-app
         if ($LASTEXITCODE -ne 0) { throw "cargo build 失败（退出码 $LASTEXITCODE）" }
         cargo build --release --locked -p qingjian-windows-tsf --target i686-pc-windows-msvc
         if ($LASTEXITCODE -ne 0) { throw "32 位 DLL cargo build 失败（退出码 $LASTEXITCODE）" }
@@ -96,35 +96,15 @@ $targets = @(
     'i686-pc-windows-msvc\release\qingjian_tsf.dll',
     'release\qingjian-server.exe',
     'release\qingjian-settings.exe',
-    'release\qingjian-clipboard.exe',
-    'release\qingjian-settings-legacy.exe'
+    'release\qingjian-clipboard.exe'
 )
 foreach ($t in $targets) {
     $p = Join-Path $Target "$t"
     if (-not (Test-Path $p)) { throw "缺产物 $p，先跑一次不带 -SkipBuild 的构建" }
 }
 
-# 1.2) 自包含 Windows App Runtime：设置程序不再依赖机器上装的框架包（Windows 10 上框架依赖的引导用不了，
-#      见 apps\windows\settings\build.rs）。cargo 构建时 windows-reactor-setup 已按清单把运行时铺到
-#      target\release\，这里挑进暂存目录；target\release 里还有 deps\ 之类的中间产物，不能整个目录装。
-$runtimeStage = Join-Path $Target 'installer\settings-runtime'
-$runtimeList  = Join-Path $PSScriptRoot 'settings-runtime.txt'
-# 清单是 UTF-8 且带中文注释：不指定编码时 PowerShell 5.1 按 GBK 读，注释末尾的字节会吞掉换行，紧跟其后的一项被当成注释漏掉。
-$wanted = Get-Content $runtimeList -Encoding UTF8 | Where-Object { $_ -and -not $_.StartsWith('#') } | ForEach-Object { $_.Trim() }
-if (Test-Path $runtimeStage) { Remove-Item $runtimeStage -Recurse -Force }
-New-Item -ItemType Directory -Path $runtimeStage -Force | Out-Null
-$missing = @()
-foreach ($name in $wanted) {
-    $src = Join-Path $Target "release\$name"
-    if (Test-Path $src) {
-        Copy-Item $src -Destination (Join-Path $runtimeStage $name) -Recurse -Force
-    } else {
-        $missing += $name
-    }
-}
-# 缺文件说明自包含运行时没铺成功（build.rs 下载 NuGet 或解 MSIX 失败），早报错，别打出个跑不起来的包。
-if ($missing.Count -gt 0) { throw "自包含 Windows App Runtime 缺 $($missing.Count) 项：$($missing -join ', ')" }
-Write-Host "自包含运行时 $($wanted.Count) 项 → target\installer\settings-runtime" -ForegroundColor Cyan
+# 旧版 WinUI 设置程序的自包含 Windows App Runtime 已随 legacy 一并从发布包移除；
+# 新设置程序（apps\settings，bamboo-slip）不依赖该运行时。
 
 # 1.3) 知意（ONNX）的运行库 ONNX Runtime，装到 Server 旁边。
 & (Join-Path $PSScriptRoot 'fetch-onnxruntime.ps1')
