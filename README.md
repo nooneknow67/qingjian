@@ -65,6 +65,7 @@
 | 安装包 | 在本仓库 [Releases](https://github.com/nooneknow67/qingjian/releases) 下载 Windows 安装包（随包含中英离线 MT 模型与基础词库） |
 | 从源码构建 | 见 `FORK-RELEASE-CHECKLIST.md`；Rust 版本见 `rust-toolchain.toml`，Windows 需 MSVC 工具链 |
 | 当前开发版本 | `0.4.6-dev`（基于上游提交 `5cbd2815`） |
+| 升级后生效 | 输入法 DLL 在每个应用进程内加载，安装时已打开的应用仍运行旧版 DLL，右键菜单/图标可能还是旧样式；重启这些应用，或注销后重新登录（或重启电脑），所有窗口才加载新版。这是 Windows 对已加载 DLL 的锁定机制，并非菜单代码分叉 |
 
 ## 数据与隐私
 

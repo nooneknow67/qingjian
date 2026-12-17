@@ -172,6 +172,13 @@ Filename: "{syswow64}\regsvr32.exe"; Parameters: "/u /s ""{app}\{#TsfDll32}"""; 
 [InstallDelete]
 ; 更早版本装在当前用户「启动」文件夹里的自启快捷方式：与机器级那份并存会起两个 Server（两条状态条）。
 Type: files; Name: "{userstartup}\Qingjian Server.lnk"
+; 历史中文组名「青简」下残留的旧快捷方式：旧版（WinUI）设置、旧名设置/卸载入口、旧启动项。
+; 当前有效项是机器级「启动」文件夹的 Qingjian Translate Server.lnk 与「Qingjian Translate 设置 / 卸载」。
+Type: files; Name: "{commonstartup}\青简 Server.lnk"
+Type: files; Name: "{commonprograms}\青简\青简设置.lnk"
+Type: files; Name: "{commonprograms}\青简\青简旧版设置.lnk"
+Type: files; Name: "{commonprograms}\青简\Qingjian Translate 旧版设置.lnk"
+Type: files; Name: "{commonprograms}\青简\卸载青简.lnk"
 ; 上一版随旧版（WinUI）设置程序装上、本版已不再分发的残留：旧 exe、Windows App Runtime 与其语言目录。
 ; 新设置程序（bamboo-slip）不依赖这些文件；通配只命中 {app} 顶层，保留目录 assets / data / licenses 无连字符名。
 Type: files; Name: "{app}\qingjian-settings-legacy.exe"
