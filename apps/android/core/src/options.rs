@@ -43,6 +43,11 @@ pub struct InputOptions {
     #[serde(default = "default_learning_language")]
     pub learning_language: String,
 
+    /// 「上屏译文」模式（二次开发）：选词后上屏目标语言译文而非汉字；缺省开，同 PC。
+    /// 目标语言跟随 [`Self::learning_language`]；译文整体关掉时此项无效果。
+    #[serde(default = "default_true")]
+    pub commit_translation: bool,
+
     /// 功能面板「繁体」开着时出哪一地的字形（`taiwan` / `hongkong` / `standard`），同 PC 的 `traditional_variant`。
     #[serde(default = "default_traditional_variant")]
     pub traditional_variant: TraditionalVariant,

@@ -26,8 +26,11 @@ pub fn setting_choices() -> SettingChoices {
             label: FuzzyRules::label(key),
         })
         .collect();
+    // 首版随包只带中英离线模型：下拉只暴露英文与「不显示」；de 中转腿与其余语言在 Rust 侧框架预留，
+    // 模型随包后再放开对应选项。
     let learning_languages = learning_languages()
         .into_iter()
+        .filter(|(key, _)| *key == "en" || *key == "off")
         .map(|(key, label)| Choice {
             key,
             label: label.to_owned(),
@@ -73,8 +76,8 @@ mod tests {
         assert_eq!(choices.fuzzy[0].key, "z_zh");
         assert_eq!(choices.fuzzy[0].label, "z = zh");
         let languages: Vec<&str> = choices.learning_languages.iter().map(|c| c.key).collect();
-        assert_eq!(languages, ["en", "ja", "es", "vi", "de", "off"]);
-        assert_eq!(choices.learning_languages[5].label, "不显示");
+        assert_eq!(languages, ["en", "off"]);
+        assert_eq!(choices.learning_languages[1].label, "不显示");
         let variants: Vec<(&str, &str)> = choices
             .traditional_variants
             .iter()

@@ -10,7 +10,9 @@ use qingjian_core::{EmojiTable, Engine, Language, Translator};
 use qingjian_dictionary::{Dictionary, WordList};
 use qingjian_learning::{FrequencyLearner, PhraseBook, UsageStats, VocabularyBook};
 use qingjian_lm::LanguageModelFiles;
-use qingjian_translate::{Glossary, LayeredTranslator, PersonalGlossary, downloaded_glossary};
+use qingjian_translate::{
+    Glossary, LayeredTranslator, MtTranslator, PersonalGlossary, downloaded_glossary,
+};
 
 use crate::error::AndroidError;
 use crate::store::downloads::downloads_dir;
@@ -111,7 +113,15 @@ pub(crate) fn load_translator(
                 language,
                 user_dir.join(format!("user-glossary-{}.tsv", language.code())),
             );
-            Some(Box::new(LayeredTranslator::new(bundled, personal)))
+            let mut translator = LayeredTranslator::new(bundled, personal);
+            translator.select_spoken(language);
+            // 离线 MT 兜底：模型目录 `<data_dir>/mt/<src>-<trg>` 就位时挂上，词典两级查不到的词/整句由本地模型翻译；
+            // 缺模型腿则跳过，回退词典。首版随包只带中英，其余语言框架预留。
+            let mt_root = data_dir.join("mt");
+            if let Some(mt) = MtTranslator::load(&mt_root, Language::Chinese, language) {
+                translator.set_mt(Some(mt));
+            }
+            Some(Box::new(translator))
         }
         Err(error) => {
             tracing::warn!(%error, language = language.code(), "释义表加载失败");

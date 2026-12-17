@@ -35,7 +35,7 @@ Kotlin 的 `InputMethodService` 壳 + Rust 的 `libqingjian_android.so`。Androi
 
 ## 构建
 
-需要 Android SDK（platform 36、NDK 29.0.13599879）、JDK 17 以上、Rust 目标与 cargo-ndk；不需要 Android Studio。
+需要 Android SDK（platform 36、NDK 30.0.15729638）、JDK 17 以上（完整 JDK，含 `jlink`）、Rust 目标与 cargo-ndk；不需要 Android Studio。
 
 ```sh
 rustup target add aarch64-linux-android
@@ -50,6 +50,12 @@ adb logcat -s qingjian        # Rust 侧日志
 
 `preBuild` 之前会跑两个任务：`cargoNdk`（`cargo ndk` 编 arm64-v8a 的 release `.so`）与 `stageData`
 （`data/generated/` 有 `dict.qj` 就带产品数据，没有退回 `assets/sample/` 样例）。默认只编 arm64；模拟器可传 `-PandroidAbis=x86_64`。
+
+## 二创适配现状（译文上屏 / 离线 MT）
+
+- **已接入**：Rust 装配挂上离线 MT（`data/mt/zh-en` 随包解到 `files/data/mt/zh-en`）；选项新增 `commit_translation`（缺省开，选词上屏译文而非汉字）；设置页「排序」组暴露「选词上屏译文」开关；语言下拉按首版范围只暴露英语与「不显示」。
+- **首版语言**：仅 **中 → 英** 闭环；`de`（经英语中转）、`vi` 等在 Rust 侧框架与目录已预留，模型随包后再放开对应选项。
+- **模型不入库**：`data/mt/` 被 gitignore，打包时从本机模型目录拷入 assets；克隆源码后缺模型腿会自动回退词典，不崩。
 
 装好后打开「青简」，按页面上两步启用并切换输入法。
 

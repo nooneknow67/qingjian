@@ -20,6 +20,8 @@ data class InputOptions(
     val englishMinPosition: Int = SettingChoices.defaultEnglishMinPosition,
     val chineseFirst: Boolean = false,
     val learningLanguage: String = SettingChoices.defaultLearningLanguage,
+    /** 「上屏译文」模式（二次开发）：选词后上屏译文而非汉字；缺省开，同 PC。目标语言跟随 [learningLanguage]。 */
+    val commitTranslation: Boolean = true,
     /** 功能面板「繁体」开着时的字形：`taiwan` / `hongkong` / `standard`。 */
     val traditionalVariant: String = SettingChoices.defaultTraditionalVariant,
     /** 学习输入习惯：关了不再记新的，已学的照常参与排序。 */
@@ -57,6 +59,7 @@ data class InputOptions(
         .put("english_min_position", englishMinPosition.coerceIn(1, SettingChoices.englishMinPositionLimit))
         .put("chinese_first", chineseFirst)
         .put("learning_language", learningLanguage)
+        .put("commit_translation", commitTranslation)
         .put("traditional_variant", traditionalVariant)
         .put("learning", learning)
         .put("auto_phrase", autoPhrase)

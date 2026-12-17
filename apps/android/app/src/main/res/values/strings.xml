@@ -175,6 +175,8 @@
     <string name="english_candidates_note">要词点候选；空格、数字、标点前照敲的字母上屏。关掉英文键盘直接上屏字母</string>
     <string name="learning_title">学习输入习惯</string>
     <string name="learning_note">常选的词和自己打的新词排在前面；私密输入框里不学</string>
+    <string name="commit_translation_title">选词上屏译文</string>
+    <string name="commit_translation_note">开着时选词上屏目标语言译文；关掉上屏汉字。译文语言跟随「学习语言」</string>
     <string name="traditional_variant_title">繁体字形</string>
     <string name="traditional_variant_note">功能面板里开了「繁体」时用；只换字形，不换说法</string>
     <string name="page_dictionaries">词库</string>

@@ -43,7 +43,7 @@ val releaseKeystore = System.getenv("QINGJIAN_ANDROID_KEYSTORE")?.takeIf { it.is
 android {
     namespace = "app.qingjian.inputmethod"
     compileSdk = 36
-    ndkVersion = "29.0.13599879"
+    ndkVersion = "30.0.15729638"
 
     defaultConfig {
         applicationId = "app.qingjian.inputmethod"
@@ -138,6 +138,15 @@ val stageData by tasks.registering(Sync::class) {
     from(repoRoot.resolve("assets/emoji")) { include("emoji-zh.tsv", "emoji-en.tsv") }
     // 词汇等级表（英语 CEFR、日语 JLPT），生词本按级筛与统计页按级分用
     from(repoRoot.resolve("assets/levels")) { include("levels-*.tsv") }
+    // 离线 MT 模型：首版随包中英（zh→en），模型放 data/mt/zh-en；只取裸模型与许可，排除 .gz 备份。
+    // en-de 中转腿预留，暂不随包（框架已在 Rust 侧就绪）。
+    val mtZhEn = repoRoot.resolve("data/mt/zh-en")
+    if (mtZhEn.isDirectory) {
+        from(mtZhEn) {
+            include("*.bin", "*.spm", "licenses/**")
+            into("mt/zh-en")
+        }
+    }
 }
 
 tasks.named("preBuild") {

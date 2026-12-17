@@ -134,6 +134,7 @@ data class Settings(
         const val KEY_CHINESE_FIRST = "chinese_first"
         const val KEY_ENGLISH_CANDIDATES = "english_candidates"
         const val KEY_LEARNING_LANGUAGE = "learning_language"
+        const val KEY_COMMIT_TRANSLATION = "commit_translation"
         const val KEY_TRADITIONAL_VARIANT = "traditional_variant"
         const val KEY_LEARNING = "learning"
         const val KEY_HOLD_SELECTIONS = "hold_selections"
@@ -222,6 +223,7 @@ data class Settings(
                         .coerceIn(1, SettingChoices.englishMinPositionLimit),
                     chineseFirst = prefs.getBoolean(KEY_CHINESE_FIRST, false),
                     learningLanguage = learningLanguage(context),
+                    commitTranslation = prefs.getBoolean(KEY_COMMIT_TRANSLATION, true),
                     traditionalVariant = prefs.getString(KEY_TRADITIONAL_VARIANT, null) ?: SettingChoices.defaultTraditionalVariant,
                     learning = prefs.getBoolean(KEY_LEARNING, true),
                     holdSelections = prefs.getBoolean(KEY_HOLD_SELECTIONS, true),

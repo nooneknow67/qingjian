@@ -40,6 +40,14 @@ class CandidatesActivity : PageActivity() {
             ui.group(
                 getString(R.string.section_sorting),
                 listOf(
+                    ui.toggle(
+                        R.string.commit_translation_title,
+                        R.string.commit_translation_note,
+                        options.commitTranslation,
+                    ) {
+                        prefs.edit().putBoolean(Settings.KEY_COMMIT_TRANSLATION, it).apply()
+                        rebuild()
+                    },
                     ui.toggle(R.string.learning_title, R.string.learning_note, options.learning) {
                         prefs.edit().putBoolean(Settings.KEY_LEARNING, it).apply()
                     },

@@ -24,6 +24,7 @@ impl Session {
             .set_english_min_position(options.english_min_position);
         self.engine.set_chinese_first(options.chinese_first);
         self.set_learning_language(options.learning_language());
+        self.engine.set_commit_translation(options.commit_translation);
         self.engine.set_learning(options.learning);
         self.engine
             .set_auto_phrase(options.auto_phrase, options.auto_phrase_max_chars);
