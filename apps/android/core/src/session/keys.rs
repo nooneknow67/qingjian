@@ -107,7 +107,8 @@ impl Session {
         let Some(candidate) = self.candidates.items.get(index).cloned() else {
             return self.refresh(String::new());
         };
-        let commit = self.engine.commit(&candidate);
+        // 与 PC 一致：译文开关开着时，中文/整句候选上屏目标语言译文；查不到译文或开关关时退回上屏汉字。
+        let commit = self.engine.commit_maybe_translation(&candidate);
         let mut frame = self.refresh(commit.clone());
         if self.engine.is_contact(&candidate.text) {
             self.offer_contact(&candidate.text, &mut frame);

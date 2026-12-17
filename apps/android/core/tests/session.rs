@@ -274,7 +274,7 @@ fn enter_keeps_held_words() {
 fn holding_selections_can_be_turned_off() {
     let mut session = session();
     let options: InputOptions = serde_json::from_str(
-        r#"{"full_width_punctuation":true,"english_in_chinese":true,"chinese_first":false,"hold_selections":false}"#,
+        r#"{"full_width_punctuation":true,"english_in_chinese":true,"chinese_first":false,"hold_selections":false,"commit_translation":false}"#,
     )
     .unwrap();
     session.set_options(&options);

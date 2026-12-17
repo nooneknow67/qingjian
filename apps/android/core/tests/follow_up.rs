@@ -98,7 +98,7 @@ fn typing_replaces_follow_ups_and_clear_dismisses_the_offer() {
 fn the_setting_turns_follow_ups_off() {
     let mut session = session();
     let options: InputOptions = serde_json::from_str(
-        r#"{"full_width_punctuation":true,"english_in_chinese":true,"chinese_first":false,"follow_ups":false}"#,
+        r#"{"full_width_punctuation":true,"english_in_chinese":true,"chinese_first":false,"follow_ups":false,"commit_translation":false}"#,
     )
     .unwrap();
     session.set_options(&options);
