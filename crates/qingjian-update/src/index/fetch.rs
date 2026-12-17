@@ -3,8 +3,9 @@ use std::time::Duration;
 use super::{Index, signature};
 use crate::UpdateError;
 
-/// 官网上的版本索引与它的分离签名；`QINGJIAN_UPDATE_INDEX` 可以换成别的地址（测试用，签名照验）。
-const INDEX_URL: &str = "https://qingjian.app/releases.json";
+/// 版本索引与它的分离签名；`QINGJIAN_UPDATE_INDEX` 环境变量可换成别的地址（测试用，签名照验）。
+/// 二创版缺省指向本仓库的 Releases，不接上游官网。
+const INDEX_URL: &str = "https://github.com/nooneknow67/qingjian/releases";
 
 const MAX_INDEX_BYTES: usize = 2 * 1024 * 1024;
 

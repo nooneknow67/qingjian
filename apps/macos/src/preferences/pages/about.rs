@@ -45,11 +45,11 @@ pub const ATTRIBUTIONS: &[(&str, &str)] = &[
     ),
 ];
 
-/// 官网。
-pub const WEBSITE_URL: &str = "https://qingjian.app";
+/// 仓库主页。
+pub const WEBSITE_URL: &str = "https://github.com/nooneknow67";
 
 /// 源码与问题反馈。
-pub const REPOSITORY_URL: &str = "https://github.com/qingjian-team";
+pub const REPOSITORY_URL: &str = "https://github.com/nooneknow67/qingjian";
 
 /// 隐私说明。
 pub const PRIVACY_NOTE: &str = "青简不上传任何数据。开着「自动检查更新」时每天向官网读一次版本列表，请求不带任何标识，上面可以关。开着云联想或翻译时，光标附近的文字与拼音会发给你在「云服务」页填的 AI 服务商（缺省 DeepSeek）的服务器，不经过作者。「高级」页的输入日志只写在这台电脑的数据目录里，可以关掉或清空。";

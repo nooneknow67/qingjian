@@ -11,8 +11,8 @@
 name: clipboard-release
 
 on:
-  push:
-    tags: ['clipboard-v*']
+  workflow_dispatch:
+    # [二创暂停] 本工作流依赖上游剪贴板仓库令牌与 macOS 签名 Secrets，个人 fork 未配置前不响应标签推送。
 
 env:
   CARGO_TERM_COLOR: always

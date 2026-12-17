@@ -317,9 +317,9 @@ mod tests {
         );
         assert_eq!(
             plain_note(
-                "投稿到 [qingjian-themes](https://github.com/qingjian-team/qingjian-themes) 仓库"
+                "主题投稿请到仓库 Issues 反馈"
             ),
-            "投稿到 qingjian-themes 仓库"
+            "主题投稿请到仓库 Issues 反馈"
         );
         assert_eq!(
             plain_note("`[apps]` 和 [说明](https://example.com)"),

@@ -17,5 +17,5 @@ pub use index::{Asset, Index, PUBLIC_KEYS, Release, SCHEMA_VERSION, verify};
 pub use target::Target;
 pub use version::Version;
 
-/// 下载页，提示里点开的就是它。
-pub const DOWNLOAD_URL: &str = "https://qingjian.app/download";
+/// 下载页（二创版指向本仓库 Releases），提示里点开的就是它。
+pub const DOWNLOAD_URL: &str = "https://github.com/nooneknow67/qingjian/releases";

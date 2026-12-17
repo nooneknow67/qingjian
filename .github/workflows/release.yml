@@ -27,10 +27,9 @@
 # Secrets 不放 workflow 顶层 env，只注入真正用它的那一步；有没有配由第一步算成输出（secrets 不能直接写在 if 里）。
 # actions 钉到 commit（注释是对应标签），Dependabot 每周更新；随包的语言模型与含章·通变按 tools/release/models.lock、词库按 dicts.lock 从模型仓库与词库仓库下载并核对哈希，模型摘要记进 build-info.json。
 name: release
-
 on:
-  push:
-    tags: ['v*', 'macos-v*', 'windows-v*', 'linux-v*', 'android-v*']
+  workflow_dispatch:
+    # 临时暂停：默认不响应标签推送，避免缺少签名 Secrets 的发版门禁失败。
 
 env:
   CARGO_TERM_COLOR: always

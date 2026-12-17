@@ -1,98 +1,50 @@
-<p align="center"><b>简体中文</b> | <a href="docs/i18n/README.zh-Hant.md">繁體中文</a> | <a href="docs/i18n/README.en.md">English</a> | <a href="docs/i18n/README.ja.md">日本語</a> | <a href="docs/i18n/README.es.md">Español</a> | <a href="docs/i18n/README.vi.md">Tiếng Việt</a> | <a href="docs/i18n/README.de.md">Deutsch</a></p>
-
 <p align="center">
-  <img src="assets/icon/qingjian-mark.svg" alt="青简图标" height="108">
+  <img src="assets/icon/qingjian-fork.png" alt="Qingjian Translate 图标" height="108">
 </p>
 
-<h1 align="center">青简 Qingjian</h1>
+<h1 align="center">Qingjian Translate（青简二创版）</h1>
 
-<p align="center"><strong>本地智能，精准成句。</strong></p>
+<p align="center"><strong>离线拼音输入，选词上屏目标语言译文。</strong></p>
 
 <p align="center">
-  <a href="https://qingjian.app/download"><img src="https://img.shields.io/github/v/release/qingjian-team/qingjian?label=stable" alt="stable release"></a>
-  <a href="https://github.com/qingjian-team/qingjian/releases"><img src="https://img.shields.io/github/downloads/qingjian-team/qingjian/total?label=downloads" alt="GitHub downloads"></a>
-  <a href="https://github.com/qingjian-team/qingjian/actions/workflows/ci.yml?query=branch%3Amain"><img src="https://img.shields.io/github/actions/workflow/status/qingjian-team/qingjian/ci.yml?branch=main&amp;label=CI" alt="CI"></a>
-  <a href="https://github.com/qingjian-team/qingjian/stargazers"><img src="https://img.shields.io/github/stars/qingjian-team/qingjian?style=flat&amp;label=Stars" alt="GitHub Stars"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue" alt="License: GPL-3.0-or-later"></a>
-  <a href="https://qingjian.app/docs/getting-started/install"><img src="https://img.shields.io/badge/macOS-13%2B-blue?logo=apple&amp;logoColor=white" alt="macOS 13+"></a>
-  <a href="https://qingjian.app/docs/getting-started/install"><img src="https://img.shields.io/badge/Windows-10%2F11-blue?logo=data:image/svg%2bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBhdGggZmlsbD0id2hpdGUiIGQ9Ik0wIDBoMTEuNHYxMS40SDB6TTEyLjYgMEgyNHYxMS40SDEyLjZ6TTAgMTIuNmgxMS40VjI0SDB6TTEyLjYgMTIuNkgyNFYyNEgxMi42eiIvPjwvc3ZnPg==" alt="Windows 10/11"></a>
-  <a href="https://qingjian.app/docs/platforms/linux"><img src="https://img.shields.io/badge/Linux-Fcitx5%20%7C%20IBus%20%7C%20Fcitx4-blue?logo=linux&amp;logoColor=white" alt="Linux：Fcitx5、IBus、Fcitx4"></a>
-  <a href="https://qingjian.app/docs/platforms/android"><img src="https://img.shields.io/badge/Android-8.0%2B%20preview-lightgrey?logo=android&amp;logoColor=white" alt="Android 8.0+，预览版"></a>
+  <a href="https://github.com/nooneknow67/qingjian/releases"><img src="https://img.shields.io/badge/platform-Windows%2010%2F11-blue" alt="Windows 10/11"></a>
 </p>
 
-<p align="center">
-  <a href="https://trendshift.io/repositories/233641?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-233641"><img src="https://trendshift.io/api/badge/trendshift/repositories/233641/daily?language=Rust" alt="qingjian-team/qingjian | Trendshift" width="250" height="55"></a>
-  <a href="https://trendshift.io/repositories/233641?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-233641"><img src="https://trendshift.io/api/badge/trendshift/repositories/233641/daily" alt="qingjian-team/qingjian | Trendshift" width="250" height="55"></a>
-</p>
+> **本项目是对开源输入法[青简 Qingjian](https://github.com/qingjian-team/qingjian) 的二次开发，不是青简官方版本。** 上游项目名、商标与图标归青简团队所有；本二创由 jeray.zhao（jeray.z@qq.com）维护，源码仓库：https://github.com/nooneknow67/qingjian
 
-青简是一款开源、跨平台的智能拼音输入法。整句、纠错与学习都在你的设备上完成，没有账号，不上传你的输入。
+## 这版做了什么
 
-https://github.com/user-attachments/assets/d145fde9-a641-4543-8b15-dd7a2685de3d
+在原版拼音输入之上，加入「打中文、上屏译文」的离线辅助输入链路：
 
-视频演示了青简在 macOS 上用本地整句模型输入长句。
+- **译文上屏**：拼音打出中文候选，选词后可上屏目标语言译文而不是汉字（例：`nihao` 选「你好」上屏 `hello`）；可在设置或右键菜单切回原版上屏汉字。
+- **四级译文兜底**：个人释义表 → 内置口语对照表 → 随包词典 → 离线机器翻译（MT），逐级查找。
+- **离线机器翻译**：内置 fxtranslate + Mozilla 中英 intgemm 模型，整句/短语翻译全程本地运行，不联网；其他目标语言（ja/es/de/vi）目录与接口已预留。
+- **多译文二次选择**：一个词有多条译法时，先出译法列表再选一条上屏。
+- **口语对照词表**：内置高频口语中→英对照（代词、常用动词、语气疑问词等）。
+- **模式可切换**：右键任务栏图标或设置「通用」页在「上屏译文 / 上屏汉字」之间切换；目标语言跟随配置。
 
-## 特色
+## 下载与构建
 
-- **端侧整句模型**：两款模型全程离线运行，可在设置的「实验功能」里下载。知意由[知意输入法](https://github.com/dd1000001000/zhiyi_ime)的作者训练并授权，结合光标前的文字挑选首选；含章·通变由青简自己训练，按拼音直接生成整句。见[本地整句模型](https://qingjian.app/docs/input/sentence#本地整句模型)。
-- **整句与纠错**：整句输入、简拼、拼写纠错与模糊音，见[整句、简拼与纠错](https://qingjian.app/docs/input/sentence)。
-- **多种打法**：全拼、九套双拼、大千注音、五笔与辅码，见[拼音方案与模糊音](https://qingjian.app/docs/input/fuzzy-and-shuangpin)、[五笔与混输](https://qingjian.app/docs/input/wubi)。
-- **记住你的习惯**：选过的词、自己造的词与常用的搭配会排到前面，见[输入习惯](https://qingjian.app/docs/personalize/habits)。
-- **电脑与手机互传**：同一网络的设备之间同步复制的文字和图片，不经过服务器，见[局域网同步剪贴板](https://qingjian.app/docs/personalize/clipboard-sync)。
-- **候选旁的译词**：候选右侧附一条英语、日语、西班牙语、越南语或德语的译词，也可以选不显示，见[候选旁的译词](https://qingjian.app/docs/learning/translation)。
-
-## 下载与开始使用
-
-| 平台 | 安装 |
+| 项 | 说明 |
 |---|---|
-| macOS 13+、Windows 10 / 11 | [下载安装包](https://qingjian.app/download)，安装步骤见[安装](https://qingjian.app/docs/getting-started/install) |
-| Linux | deb / rpm 包、AppImage 或源码安装，候选使用 Fcitx5、IBus 或 Fcitx4 的候选面板，见 [Linux](https://qingjian.app/docs/platforms/linux) |
-| Android 8.0+ | 预览版，arm64 的 APK 在 [GitHub Releases](https://github.com/qingjian-team/qingjian/releases/latest) 下载，启用步骤见 [Android](https://qingjian.app/docs/platforms/android)，从源码构建见 [apps/android](apps/android/README.md) |
-
-各平台有哪些功能见[平台差异](https://qingjian.app/docs/platforms/differences)。装好后在系统的输入法里选中青简就能打字，第一次使用可从[第一次输入](https://qingjian.app/docs/getting-started/first-input)读起。
-
-**官方发布渠道**：目前只有以下几个，其他地方的「青简」都不是官方发布的。
-
-- [官网下载页](https://qingjian.app/download)
-- [GitHub Releases](https://github.com/qingjian-team/qingjian/releases)
-- 每版更新日志里给出的夸克网盘链接
-
-青简目前没有上架任何包管理器。
+| 安装包 | 在本仓库 [Releases](https://github.com/nooneknow67/qingjian/releases) 下载 Windows 安装包（随包含中英离线 MT 模型与基础词库） |
+| 从源码构建 | 见 `FORK-RELEASE-CHECKLIST.md`；Rust 版本见 `rust-toolchain.toml`，Windows 需 MSVC 工具链 |
+| 当前开发版本 | `0.4.3-dev`（基于上游提交 `5cbd2815`） |
 
 ## 数据与隐私
 
-- **无需账号，无统计上报，没有自己的服务器。**
-- 拼音转换、词库、本地模型与输入习惯的学习都在本机完成，输入量与词汇记录也只存在本机。输入日志可以在设置中关闭或清空。
-- 检查更新会向官网请求版本列表，可以在设置中关闭。
-- **AI 服务缺省关闭**。开启后，青简把当前输入和附近的文字直接发给你自行填写的服务商，不经过青简；密码框中从不发送。
+- 拼音转换、词库、本地模型与输入习惯学习都在本机完成，输入记录只存本机。
+- 离线翻译与联想不经过服务器；开启云联想时，才会把当前输入发给你自行填写的 AI 服务商。
+- 输入日志只写本机，可在设置中关闭或清空。
 
-联网做什么、在本机记了什么，见[隐私](https://qingjian.app/docs/help/privacy)。
+## 许可证与分发义务
 
-## 文档、反馈与参与开发
+- 本二创及衍生作品整体按 **GPL-3.0-or-later** 授权；分发二进制安装包时，必须同时公开对应源码。
+- 上游与各第三方组件的许可证、版权声明、NOTICE 随包保留，见根目录 `LICENSE`、`crates/*/LICENSE.md`、`assets/` 与 `data/mt/zh-en/licenses/`。
+- 第三方模型、词库、素材按其各自许可证分发，署名与共享条款一并保留。
+- 更详细的出处、署名清单与发布前核对项，见 `FORK-NOTICE.md` 与 `FORK-RELEASE-CHECKLIST.md`。
 
-- [使用文档](https://qingjian.app/docs)：安装、设置、输入、卸载与常见问题。
-- [反馈问题或建议](https://github.com/qingjian-team/qingjian/issues/new/choose)；也可以加入 [QQ 内测交流群](https://qm.qq.com/q/jBvn2gGTxm)。
-- 想参与开发？从[开发文档](docs/)和[开发约定](docs/contributing.md)开始。
+## 反馈
 
-青简在[官方渠道](https://qingjian.app/download)免费提供。代码采用 [GPL-3.0-or-later](LICENSE) 许可；项目名称与 logo 不包含在代码授权中。随包数据有各自的来源与许可，见[数据来源清单](docs/design/landscape.md)。
-
-## 社区项目
-
-以下是社区开发者为青简做的工具与资源，由作者独立维护，青简团队不审核其内容。
-
-| 项目 | 简介 |
-| --- | --- |
-| [青简词库制作技能包](https://skillhub.cn/skills/user_7ce48f6f/qingjian-dict-skillhub)（SkillHub） | 让 AI Agent 构建、扩充和校验青简的拼音与五笔词库。 |
-| [青简词库案例库](https://gitee.com/seaworld/qingjian-vocabulary-bank) | 用上面的技能包生成的专业领域词库（数学、物理、机械、材料、网络流行语等），在「设置 → 词库 → 导入词库」中直接导入。 |
-
-做了基于青简的项目，欢迎[提 issue](https://github.com/qingjian-team/qingjian/issues/new/choose) 告诉我们。
-
-## Star History
-
-<p align="center">
-  <a href="https://www.star-history.com/#qingjian-team/qingjian&Date">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=qingjian-team/qingjian&type=Date&theme=dark">
-      <img src="https://api.star-history.com/svg?repos=qingjian-team/qingjian&type=Date" alt="青简的 GitHub Star 增长曲线" width="600">
-    </picture>
-  </a>
-</p>
+问题或建议请到本仓库 [Issues](https://github.com/nooneknow67/qingjian/issues) 提出。

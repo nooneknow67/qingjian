@@ -21,9 +21,9 @@ pub fn xml(exec: &str) -> String {
   <description>青简输入法</description>
   <exec>{exec} --ibus</exec>
   <version>{version}</version>
-  <author>Qingjian</author>
+  <author>jeray.zhao</author>
   <license>GPL-3.0-or-later</license>
-  <homepage>https://qingjian.app</homepage>
+  <homepage>https://github.com/nooneknow67/qingjian</homepage>
   <textdomain>qingjian</textdomain>
   <engines>
     <engine>

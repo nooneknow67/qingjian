@@ -1,10 +1,9 @@
-//! 官网文档的链接：哪一页哪一行的 ⓘ（系统设置外观里是说明末尾的「了解更多」）打开哪一段，各页的帮助入口打开哪一页。文档源是仓库的 `docs/user/`，官网按目录渲染，
-//! 锚点照官网的 `headingId`（`web/src/lib/docs/render.ts`）生成；测试核对每一段在文档里真有这个标题，文档改标题时这里跟着改。
+//! 设置页内帮助链接：二创版不挂上游官网文档，「了解更多」指向本仓库 docs 目录。
 
 use crate::i18n::tr;
 use crate::page_id::PageId;
 
-const DOCS_URL: &str = "https://qingjian.app/docs";
+const DOCS_URL: &str = "https://github.com/nooneknow67/qingjian/tree/main/docs/user";
 
 /// （页、行标题的文案键（随包数据的行写名字本身）、文档（`docs/user/` 下的路径，不带 `.md`）、标题（空着是整页））。
 const LINKS: &[(PageId, &str, &str, &str)] = &[
@@ -546,7 +545,7 @@ mod tests {
         assert_eq!(heading_id("混输（五笔 + 拼音）"), "混输（五笔-拼音）");
         assert_eq!(
             url("cloud/index", "开启"),
-            "https://qingjian.app/docs/cloud/index#%E5%BC%80%E5%90%AF"
+            format!("{DOCS_URL}/cloud/index#%E5%BC%80%E5%90%AF")
         );
     }
 }
