@@ -32,6 +32,12 @@ class AboutActivity : PageActivity() {
                 ui.row(R.string.about_local_title, R.string.about_local_note),
                 ui.row(R.string.about_license_title, R.string.about_license_note),
             ),
+            ui.group(
+                null,
+                ui.row(R.string.about_fork_title, R.string.about_fork_note),
+                ui.row(R.string.about_author_title, R.string.about_author_note),
+                ui.row(R.string.about_source_title, R.string.about_source_note),
+            ),
         )
     }
 }

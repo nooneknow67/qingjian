@@ -328,6 +328,12 @@
     <string name="about_local_note">打字、词库、学习数据和统计都只在这台手机上；只有填了云端大模型或语音识别，才会把要翻译的文字或录音发给那家服务</string>
     <string name="about_license_title">开源许可</string>
     <string name="about_license_note">GPL-3.0-or-later</string>
+    <string name="about_fork_title">二次开发说明</string>
+    <string name="about_fork_note">本版本基于开源输入法青简（Qingjian）二次开发，非青简官方版本；上游项目名、商标与图标归青简团队所有</string>
+    <string name="about_author_title">维护者</string>
+    <string name="about_author_note">jeray.zhao（jeray.z@qq.com）</string>
+    <string name="about_source_title">源码仓库</string>
+    <string name="about_source_note">https://github.com/nooneknow67/qingjian</string>
 
     <!-- App 的设置 tab 与拆开后的二级页 -->
     <string name="section_typing">打字</string>

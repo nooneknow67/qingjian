@@ -40,6 +40,9 @@ class FunctionPanel(
         Feature(null, "繁体", glyph = "繁", on = settings.traditional) {
             setToggle(Settings.KEY_TRADITIONAL, !settings.traditional)
         },
+        Feature(Icon.TRANSLATE, "译文上屏", on = settings.inputOptions.commitTranslation) {
+            setToggle(Settings.KEY_COMMIT_TRANSLATION, !settings.inputOptions.commitTranslation)
+        },
         // 两套键位排法之间切，见 Settings.Arrangement
         Feature(null, "左手布局", glyph = "左", on = settings.arrangement == Settings.Arrangement.LEFT_THUMB) {
             val next = if (settings.arrangement == Settings.Arrangement.LEFT_THUMB) Settings.Arrangement.STANDARD else Settings.Arrangement.LEFT_THUMB

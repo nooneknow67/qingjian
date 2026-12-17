@@ -126,6 +126,9 @@ object SearchIndex {
             AboutActivity::class.java, R.string.page_about,
             R.string.about_local_title to R.string.about_local_note,
             R.string.about_license_title to R.string.about_license_note,
+            R.string.about_fork_title to R.string.about_fork_note,
+            R.string.about_author_title to R.string.about_author_note,
+            R.string.about_source_title to R.string.about_source_note,
         )
     }
 
