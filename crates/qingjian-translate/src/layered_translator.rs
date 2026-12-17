@@ -1,6 +1,6 @@
 use qingjian_core::{Language, Sense, Translation, Translator};
 
-use crate::{Glossary, MtTranslator, PersonalGlossary, spoken_glossary};
+use crate::{Glossary, MtTranslator, PersonalGlossary, spoken_glossary_for};
 
 /// 随包释义表 + 个人释义表叠成一个译者：个人表优先（用户手改过的、云端兜底写的），查不到再查随包表；
 /// 释义兜底学到的释义写进个人表，flush 时落盘。
@@ -25,10 +25,15 @@ impl LayeredTranslator {
     pub fn new(bundled: Glossary, personal: PersonalGlossary) -> Self {
         Self {
             personal,
-            spoken: spoken_glossary(),
+            spoken: spoken_glossary_for(Language::English),
             bundled,
             mt: None,
         }
+    }
+
+    /// 按目标语言切换内置口语对照表（启动装配 / 热加载换语言时调用）。
+    pub fn select_spoken(&mut self, language: Language) {
+        self.spoken = spoken_glossary_for(language);
     }
 
     /// 合并一张对照表到内置口语表：同词追加译法（截断到上限）；用于后续按目标语言扩充对照。

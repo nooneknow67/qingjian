@@ -16,7 +16,7 @@
 - [x] 工作区改动已提交到 git（二创提交历史可追溯到上游基线 `5cbd2815`）。
 - [x] 根目录 `LICENSE`（GPL-3.0-or-later）保留未删。
 - [x] 第三方许可证随包保留：`crates/*/LICENSE.md`、`assets/emoji`、`assets/stroke`、
-      `data/mt/zh-en/licenses/`。
+      `data/mt/zh-en/licenses/`、`data/mt/en-de/licenses/`。
 - [ ] 对外发布二进制安装包时，同一 Release 页面必须公开对应源码（本仓库 zip 或 git 链接）。
 - [ ] `FORK-NOTICE.md` 随源码与安装包一并分发；安装包内「关于 / 许可证」入口能看到它。
 
@@ -25,7 +25,8 @@
 - [x] `.gitignore` 已忽略 `/target`、`/data`、`/logs`；模型 `.bin/.spm`、词库 `.qj*`、
       可执行文件不进源码仓库。
 - [ ] MT 模型、词库、emoji 素材在 Release 里以附件或独立模型仓提供，保留各自许可证。
-- [ ] 重新打包前确认 `data/mt/zh-en/` 三件套（模型、词表、短语表）与许可证齐全。
+- [ ] 重新打包前确认 `data/mt/zh-en/` 三件套（模型、词表、短语表）与许可证齐全；
+      `data/mt/en-de/` 中转腿三件套与许可证齐全（用 `tools/release/fetch-mt.py --src en --trg de` 拉取，依赖 `zstandard`）。
 
 ## 4. 构建与打包
 
@@ -50,4 +51,4 @@
 - [ ] 多译法二次选择可选中并上屏。
 - [ ] 整句走离线 MT；MT 超时回退汉字不崩。
 - [ ] 右键菜单 / 设置通用页「上屏译文」开关读写配置并即时生效。
-- [ ] 目标语言切换后候选译文跟随（当前仅中英模型随包）。
+- [ ] 目标语言切换后候选译文跟随（中英直连模型、德语经英语枢纽中转随包；ja/es/vi 未随包模型）。

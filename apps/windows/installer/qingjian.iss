@@ -95,6 +95,7 @@ Source: "{#Repo}\data\generated\english.qj";            DestDir: "{app}\data\gen
 Source: "{#Repo}\data\generated\english-ipa.qj";        DestDir: "{app}\data\generated"; Flags: ignoreversion
 Source: "{#Repo}\data\generated\vietnamese.qj";         DestDir: "{app}\data\generated"; Flags: ignoreversion
 Source: "{#Repo}\data\generated\vietnamese-chinese.qj"; DestDir: "{app}\data\generated"; Flags: ignoreversion
+Source: "{#Repo}\data\generated\glossary-de.tsv"; DestDir: "{app}\data\generated"; Flags: ignoreversion
 Source: "{#Repo}\data\generated\dicts\idioms.qj";        DestDir: "{app}\data\generated\dicts"; Flags: ignoreversion
 Source: "{#Repo}\data\generated\dicts\general.qj";       DestDir: "{app}\data\generated\dicts"; Flags: ignoreversion
 ; 随包形码方案（五笔），Server 的 `dispatch::find_bundled_schemes` 在 data\generated\schemes 找
@@ -116,6 +117,10 @@ Source: "{#Repo}\data\mt\zh-en\*.bin"; DestDir: "{app}\data\mt\zh-en"; Flags: ig
 Source: "{#Repo}\data\mt\zh-en\vocab.zhen.spm"; DestDir: "{app}\data\mt\zh-en"; Flags: ignoreversion
 ; 离线 MT 引擎与模型许可证（MPL-2.0）：随包分发须保留。
 Source: "{#Repo}\data\mt\zh-en\licenses\*"; DestDir: "{app}\licenses\mt-zh-en"; Flags: ignoreversion
+; 德文经枢纽中转：en→de 腿（中文无直连模型，zh→en→de 两段）。
+Source: "{#Repo}\data\mt\en-de\*.bin"; DestDir: "{app}\data\mt\en-de"; Flags: ignoreversion
+Source: "{#Repo}\data\mt\en-de\vocab.ende.spm"; DestDir: "{app}\data\mt\en-de"; Flags: ignoreversion
+Source: "{#Repo}\data\mt\en-de\licenses\*"; DestDir: "{app}\licenses\mt-en-de"; Flags: ignoreversion
 ; —— 知意（ONNX）的运行库：Server 按路径加载 exe 旁边的 onnxruntime.dll；
 ;    由 build.ps1 调 fetch-onnxruntime.ps1 取到 target\installer\onnxruntime（含许可）——
 Source: "{#Target}\installer\onnxruntime\onnxruntime.dll"; DestDir: "{app}"; Flags: ignoreversion uninsrestartdelete

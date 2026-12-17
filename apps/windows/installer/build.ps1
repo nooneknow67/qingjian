@@ -59,13 +59,17 @@ $data = @(
     'data\generated\english-ipa.qj',
     'data\generated\vietnamese.qj',
     'data\generated\vietnamese-chinese.qj',
+    'data\generated\glossary-de.tsv',
     'data\generated\dicts\idioms.qj',
     'data\generated\dicts\general.qj',
     'data\generated\schemes\wubi86.qj',
     'data\generated\codes\*.qj',
     'data\mt\zh-en\model.zhen.intgemm.alphas.bin',
     'data\mt\zh-en\vocab.zhen.spm',
-    'data\mt\zh-en\lex.50.50.zhen.s2t.bin'
+    'data\mt\zh-en\lex.50.50.zhen.s2t.bin',
+    'data\mt\en-de\model.ende.intgemm.alphas.bin',
+    'data\mt\en-de\vocab.ende.spm',
+    'data\mt\en-de\lex.50.50.ende.s2t.bin'
 )
 $absent = @($data | Where-Object { -not (Test-Path (Join-Path $Repo $_)) })
 if ($absent.Count -gt 0) {

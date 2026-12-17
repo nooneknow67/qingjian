@@ -31,150 +31,85 @@ use tracing::{info, warn};
 /// 单条译文内部缓存上限：同一原文反复出现不重复解码。
 const CACHE_CAP: usize = 512;
 
+/// 无直连模型时的中转枢纽语言：`zh→en→<target>`。
+const HUB: Language = Language::English;
+
 /// 离线 MT 引擎包装：解码在调用线程同步进行，查询路径先查缓存、不阻塞候选生成。
 ///
 /// 框架预留：
-/// - 语言对由 `source`/`target` 决定，模型目录按 `<root>/<src>-<trg>` 解析；
-///   新增 ja/es/de/vi 只需在对应目录放模型文件，无需改装配代码。
+/// - 语言对由 `source`/`target` 决定；`zh→en` 这类有直连模型的走单腿，
+///   没有直连模型时经枢纽 `en` 走两段 pivot（`zh→en→de`）。
 /// - 后端 trait 见 [`qingjian_core::Translator`] 的 `translate_blocking` / `senses_all`；
 ///   后续换可常驻跨线程的离线引擎时，替换本结构内的解码实现即可，上层链路不变。
-/// - 当前只接中英；其他语言模型文件缺失时 `load` 返回 `None`，退回纯词典。
 pub struct MtTranslator {
     /// 任务入口预留（异步化恢复时使用）；当前为 `None`，不投递后台队列。
     jobs: Mutex<Option<()>>,
-    /// 离线 MT 引擎，独占持有；同步解码路径在调用线程直接调用。
-    engine: Option<EngineSend>,
+    /// 解码腿：长度 1 = 直连；长度 2 = 经枢纽中转，按顺序解码。
+    legs: Vec<Leg>,
     /// 原文 → 译文缓存；命中即直接返回。
     cache: Arc<Mutex<HashMap<String, String>>>,
-    /// 目标语言（当前只接中英，预留）。
+    /// 最终目标语言。
     language: Language,
-    /// 是否挂了 shortlist（影响解码速度/质量）。
+    /// 是否任一腿挂了 shortlist（影响解码速度/质量）。
+    has_shortlist: bool,
+}
+
+/// 一条可独立解码的模型腿（直连或中转的一段）。
+struct Leg {
+    engine: EngineSend,
     has_shortlist: bool,
 }
 
 impl MtTranslator {
-    /// 从模型目录加载。必需文件缺失或引擎报错时返回 `None`，调用方按「没有 MT」处理。
-    ///
-    /// `root` 是各语言对模型的父目录；实际读 `<root>/<src>-<trg>/`。找不到目录时
-    /// 退回在 `root` 下按语言对前缀（`zh-*` / `*-en`）兜底探测，便于后续多语言共存。
+    /// 从模型目录装配。优先 `<root>/<src>-<trg>` 直连；没有则经枢纽 `en` 走两段中转。
     pub fn load(root: &Path, source: Language, target: Language) -> Option<Self> {
-        let pair = format!("{}-{}", source.code(), target.code());
-        let dir = root.join(&pair);
-        let dir = if dir.is_dir() {
-            dir
-        } else if let Some(fallback) = find_pair_dir(root, source, target) {
-            fallback
-        } else {
-            warn!(dir = %dir.display(), "MT 模型目录不存在，跳过离线翻译");
-            return None;
-        };
-        tracing::info!(dir = %dir.display(), "开始加载离线 MT 模型");
+        // 1) 直连：<src>-<trg>
+        let direct = root.join(format!("{}-{}", source.code(), target.code()));
+        if let Some(leg) = Leg::from_dir(&direct, source, target) {
+            return Some(Self::assemble(vec![leg], target));
+        }
 
-        let src_code = source.code();
-        let trg_code = target.code();
-        let pair_flat = format!("{}{}", src_code, trg_code);
-        let model = match first_existing(&dir, &[
-            format!("model.{pair}.intgemm.alphas.bin"),
-            format!("model.{pair}.bin"),
-            format!("model.{pair}.intgemm.bin"),
-            format!("model.{pair_flat}.intgemm.alphas.bin"),
-        ]) {
-            Some(p) => p,
-            None => {
-                warn!(dir = %dir.display(), "MT 模型权重文件缺失");
-                return None;
-            }
-        };
-        let src_vocab = match first_existing(&dir, &[
-            format!("srcvocab.{pair}.spm"),
-            format!("srcvocab.{pair}.bin"),
-            format!("srcvocab.{pair_flat}.spm"),
-            format!("vocab.{pair}.spm"),
-            format!("vocab.{pair_flat}.spm"),
-        ]) {
-            Some(p) => p,
-            None => {
-                warn!(dir = %dir.display(), "MT 源语言词表缺失");
-                return None;
-            }
-        };
-        let trg_vocab = match first_existing(&dir, &[
-            format!("trgvocab.{pair}.spm"),
-            format!("trgvocab.{pair}.bin"),
-            format!("trgvocab.{pair_flat}.spm"),
-            format!("vocab.{pair}.spm"),
-            format!("vocab.{pair_flat}.spm"),
-        ]) {
-            Some(p) => p,
-            None => {
-                warn!(dir = %dir.display(), "MT 目标语言词表缺失");
-                return None;
-            }
-        };
-        info!(model = %model.display(), src = %src_vocab.display(), trg = %trg_vocab.display(), "MT 模型文件已定位");
-
-        match Self::load_inner(&dir, target, &model, &src_vocab, &trg_vocab) {
-            Ok(engine) => Some(engine),
-            Err(error) => {
-                warn!(%error, model = %model.display(), src = %src_vocab.display(), trg = %trg_vocab.display(), "MT 引擎加载失败，回退纯词典");
-                None
+        // 2) 枢纽中转：<src>-<hub> 再 <hub>-<target>；目标就是枢纽时无需中转。
+        if target != HUB {
+            let first = Leg::from_dir(
+                &root.join(format!("{}-{}", source.code(), HUB.code())),
+                source,
+                HUB,
+            );
+            let second = Leg::from_dir(
+                &root.join(format!("{}-{}", HUB.code(), target.code())),
+                HUB,
+                target,
+            );
+            if let (Some(first), Some(second)) = (first, second) {
+                info!(
+                    src = source.code(),
+                    hub = HUB.code(),
+                    trg = target.code(),
+                    "离线 MT 走枢纽中转"
+                );
+                return Some(Self::assemble(vec![first, second], target));
             }
         }
+
+        warn!(
+            root = %root.display(),
+            "{}-{} 无直连模型，枢纽中转腿也不齐，跳过离线翻译",
+            source.code(),
+            target.code()
+        );
+        None
     }
 
-    fn load_inner(
-        dir: &Path,
-        target: Language,
-        model: &Path,
-        src_vocab: &Path,
-        trg_vocab: &Path,
-    ) -> Result<Self, String> {
-        let pair = dir
-            .file_name()
-            .and_then(|name| name.to_str())
-            .unwrap_or("zh-en")
-            .to_owned();
-        let pair_flat = pair.replace('-', "");
-        let started = Instant::now();
-        let engine = Engine::load(model, src_vocab, trg_vocab)
-            .map_err(|e| format!("engine load: {e}"))?;
-        let mut engine = EngineSend(engine);
-
-        let shortlist = first_existing(dir, &[
-            format!("lex.50.50.{pair}.s2t.bin"),
-            format!("lex.50.50.{pair_flat}.s2t.bin"),
-        ]);
-        let has_shortlist = shortlist.is_some();
-        if let Some(lex) = shortlist {
-            match std::fs::read(&lex) {
-                Ok(bytes) => engine.0 = engine.0.with_shortlist_bytes(&bytes),
-                Err(error) => warn!(%error, "MT shortlist 读取失败，按无 shortlist 解码"),
-            }
-        }
-
-        let ms = started.elapsed().as_millis();
-        info!(
-            pair = %pair,
-            shortlist = has_shortlist,
-            load_ms = ms,
-            "离线 MT 引擎已加载"
-        );
-
-        // 后台解码线程：独占持有 Engine，逐条从队列取原文解码、写回共享缓存。
-        // 实测：fxtranslate 引擎被 move 进独立非作用域线程会卡在 encode；
-        // 在 `thread::scope` 工作线程里只持有 `&engine`（所有权留在加载线程）
-        // 可正常解码。但 scope 会阻塞到所有线程退出，不能长期常驻；因此 MT
-        // 解码当前走「同步兜底」路径：选词/上屏回查时在调用线程同步解码，
-        // 不做后台异步常驻（后续若 fxtranslate 提供稳定跨线程引擎再改回异步）。
-        let shared: Arc<Mutex<HashMap<String, String>>> = Arc::new(Mutex::new(HashMap::new()));
-
-        Ok(Self {
+    fn assemble(legs: Vec<Leg>, target: Language) -> Self {
+        let has_shortlist = legs.iter().any(|leg| leg.has_shortlist);
+        Self {
             jobs: Mutex::new(None),
-            engine: Some(engine),
-            cache: shared,
+            legs,
+            cache: Arc::new(Mutex::new(HashMap::new())),
             language: target,
             has_shortlist,
-        })
+        }
     }
 
     /// 当前目标语言。
@@ -186,7 +121,63 @@ impl MtTranslator {
     pub fn has_shortlist(&self) -> bool {
         self.has_shortlist
     }
+}
 
+impl Leg {
+    /// 从单个语言对目录装配一条腿；目录或缺文件、引擎报错均返回 `None`。
+    fn from_dir(dir: &Path, src: Language, trg: Language) -> Option<Leg> {
+        if !dir.is_dir() {
+            return None;
+        }
+        let pair = format!("{}-{}", src.code(), trg.code());
+        let flat = pair.replace('-', "");
+        let started = Instant::now();
+
+        let model = first_existing(dir, &[
+            format!("model.{pair}.intgemm.alphas.bin"),
+            format!("model.{pair}.bin"),
+            format!("model.{pair}.intgemm.bin"),
+            format!("model.{flat}.intgemm.alphas.bin"),
+        ])?;
+        let src_vocab = first_existing(dir, &[
+            format!("srcvocab.{pair}.spm"),
+            format!("srcvocab.{pair}.bin"),
+            format!("srcvocab.{flat}.spm"),
+            format!("vocab.{pair}.spm"),
+            format!("vocab.{flat}.spm"),
+        ])?;
+        let trg_vocab = first_existing(dir, &[
+            format!("trgvocab.{pair}.spm"),
+            format!("trgvocab.{pair}.bin"),
+            format!("trgvocab.{flat}.spm"),
+            format!("vocab.{pair}.spm"),
+            format!("vocab.{flat}.spm"),
+        ])?;
+        info!(dir = %dir.display(), model = %model.display(), "MT 模型文件已定位");
+
+        let engine = Engine::load(model, src_vocab, trg_vocab)
+            .map_err(|e| warn!(error = %e, "MT 引擎加载失败"))
+            .ok()?;
+        let mut engine = EngineSend(engine);
+
+        let shortlist = first_existing(dir, &[
+            format!("lex.50.50.{pair}.s2t.bin"),
+            format!("lex.50.50.{flat}.s2t.bin"),
+        ]);
+        let has_shortlist = shortlist.is_some();
+        if let Some(lex) = shortlist {
+            match std::fs::read(&lex) {
+                Ok(bytes) => engine.0 = engine.0.with_shortlist_bytes(&bytes),
+                Err(error) => warn!(%error, "MT shortlist 读取失败，按无 shortlist 解码"),
+            }
+        }
+
+        info!(pair = %pair, shortlist = has_shortlist, load_ms = started.elapsed().as_millis(), "离线 MT 腿已加载");
+        Some(Leg { engine, has_shortlist })
+    }
+}
+
+impl MtTranslator {
     /// 查询一段文本的译文：命中缓存直接返回；未命中本次返回 `None`（标注热路径不解码）。
     pub fn translate(&self, text: &str) -> Option<String> {
         let text = text.trim();
@@ -197,8 +188,8 @@ impl MtTranslator {
         hit.filter(|h| !h.is_empty())
     }
 
-    /// 同步解码一段文本（选词/上屏回查兜底）：先查缓存，未命中直接在当前线程解码。
-    /// 设一个超时上限：整句 MT 在调用线程解码，超过上限即放弃，回退上屏汉字，不卡死输入。
+    /// 同步解码一段文本（选词/上屏回查兜底）：先查缓存，未命中在当前线程按腿串联解码。
+    /// 设一个总超时上限：整句 MT 超过上限即放弃，回退上屏汉字，不卡死输入。
     pub fn translate_blocking(&self, text: &str, timeout: std::time::Duration) -> Option<String> {
         let text = text.trim();
         if text.is_empty() {
@@ -209,27 +200,35 @@ impl MtTranslator {
                 return Some(hit);
             }
         }
-        let engine = self.engine.as_ref()?;
         let start = Instant::now();
-        let decoded = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-            // `translate_long` 先按句分段，单句超窗口再硬切，避免长整句被上下文窗口
-            // 静默截断成空/截断译文；短语/短句与 `translate` 结果一致。
-            engine.0.translate_long(text)
-        }));
-        let output = match decoded {
-            Ok(o) => o.trim().to_owned(),
-            Err(_) => {
-                warn!(src = text, "MT 解码 panic，已捕获跳过");
+        let mut current = text.to_owned();
+        for leg in &self.legs {
+            if start.elapsed() >= timeout {
                 return None;
             }
-        };
-        if output.is_empty() || start.elapsed() >= timeout {
+            let decoded = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                // `translate_long` 先按句分段，单句超窗口再硬切，避免长整句被上下文窗口
+                // 静默截断成空/截断译文；短语/短句与 `translate` 结果一致。
+                leg.engine.0.translate_long(&current)
+            }));
+            current = match decoded {
+                Ok(o) => o.trim().to_owned(),
+                Err(_) => {
+                    warn!(src = text, "MT 解码 panic，已捕获跳过");
+                    return None;
+                }
+            };
+            if current.is_empty() {
+                return None;
+            }
+        }
+        if start.elapsed() >= timeout {
             return None;
         }
         if let Ok(mut cache) = self.cache.lock() {
-            cache.insert(text.to_owned(), output.clone());
+            cache.insert(text.to_owned(), current.clone());
         }
-        Some(output)
+        Some(current)
     }
 
     /// 引擎是否成功装配（调试用）。
@@ -251,38 +250,6 @@ impl MtTranslator {
             }],
         ))
     }
-}
-
-/// 在 `root` 下按语言对前缀兜底找模型目录：先精确 `<src>-<trg>`，再匹配
-/// `<src>-*` 或 `*-<trg>`。多语言模型共存时新增目录无需改这里的解析逻辑。
-fn find_pair_dir(root: &Path, source: Language, target: Language) -> Option<PathBuf> {
-    let src = source.code();
-    let trg = target.code();
-    let entries = std::fs::read_dir(root).ok()?;
-    let mut exact: Option<PathBuf> = None;
-    let mut by_src: Option<PathBuf> = None;
-    let mut by_trg: Option<PathBuf> = None;
-    for entry in entries.flatten() {
-        let path = entry.path();
-        if !path.is_dir() {
-            continue;
-        }
-        let name = path.file_name()?.to_str()?.to_owned();
-        if name == format!("{src}-{trg}") {
-            exact = Some(path.clone());
-        } else if let Some(rest) = name.strip_prefix(&format!("{src}-")) {
-            if by_src.is_none() {
-                by_src = Some(path.clone());
-            }
-            let _ = rest;
-        } else if let Some(rest) = name.strip_suffix(&format!("-{trg}")) {
-            if by_trg.is_none() {
-                by_trg = Some(path.clone());
-            }
-            let _ = rest;
-        }
-    }
-    exact.or(by_src).or(by_trg)
 }
 
 /// 依次按候选文件名找第一个存在的文件。

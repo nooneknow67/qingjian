@@ -14,12 +14,21 @@ pub(crate) const SPOKEN_ZH_EN: &str = include_str!("spoken-zh-en.tsv");
 
 /// 把内置口语对照解析成一张随包释义表；空表/解析失败时返回空表。
 pub fn spoken_glossary() -> Glossary {
-    match Glossary::parse(Language::English, SPOKEN_ZH_EN) {
-        Ok(glossary) => glossary,
-        Err(error) => {
-            tracing::warn!(%error, "内置口语对照表解析失败，跳过");
-            Glossary::empty(Language::English)
-        }
+    spoken_glossary_for(Language::English)
+}
+
+/// 按目标语言取内置口语对照表。当前仅内置 zh→en；其他语言返回空表，
+/// 走随包释义表 + MT 兜底，后续新增 `spoken-zh-<code>.tsv` 在此分表即可，上层不变。
+pub fn spoken_glossary_for(language: Language) -> Glossary {
+    match language {
+        Language::English => match Glossary::parse(Language::English, SPOKEN_ZH_EN) {
+            Ok(glossary) => glossary,
+            Err(error) => {
+                tracing::warn!(%error, "内置中英口语对照表解析失败，跳过");
+                Glossary::empty(Language::English)
+            }
+        },
+        other => Glossary::empty(other),
     }
 }
 

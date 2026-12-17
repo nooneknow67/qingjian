@@ -225,7 +225,9 @@ pub(crate) fn load_glossary(
             "个人释义表已加载"
         );
     }
-    Ok(LayeredTranslator::new(bundled, personal))
+    let mut translator = LayeredTranslator::new(bundled, personal);
+    translator.select_spoken(language);
+    Ok(translator)
 }
 
 /// 几张 emoji 表合成一张；坏的跳过。

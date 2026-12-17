@@ -274,6 +274,7 @@ fn build_engine(args: &Args) -> Result<Engine, CliError> {
     tracing::info!(mt = mt.is_some(), dir = %mt_dir.display(), "离线 MT 引擎装配结果");
     let glosses = glossary.len();
     let mut translator = LayeredTranslator::new(glossary, qingjian_translate::PersonalGlossary::in_memory(language));
+    translator.select_spoken(language);
     translator.set_mt(mt);
     let english_path = args.english.clone().or_else(|| {
         let path = args::default_data_file("english.tsv");

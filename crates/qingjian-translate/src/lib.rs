@@ -35,4 +35,4 @@ pub use layered_translator::LayeredTranslator;
 pub use level_table::LevelTable;
 pub use mt::{init_shared, shared, MtTranslator};
 pub use personal_glossary::PersonalGlossary;
-pub use spoken::spoken_glossary;
+pub use spoken::{spoken_glossary, spoken_glossary_for};
