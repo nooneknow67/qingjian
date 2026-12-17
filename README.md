@@ -2,7 +2,7 @@
   <img src="assets/icon/qingjian-fork.png" alt="Qingjian Translate 图标" height="108">
 </p>
 
-<h1 align="center">Qingjian Translate（青简二创版）</h1>
+<h1 align="center">Qingjian Translate（青简翻译输入法）</h1>
 
 <p align="center"><strong>离线拼音输入，选词上屏目标语言译文。</strong></p>
 
@@ -11,7 +11,7 @@
   <a href="https://github.com/nooneknow67/qingjian/releases"><img src="https://img.shields.io/badge/platform-Windows%2010%2F11-blue" alt="Windows 10/11"></a>
 </p>
 
-> **本项目是对开源输入法[青简 Qingjian](https://github.com/qingjian-team/qingjian) 的二次开发，不是青简官方版本。** 上游项目名、商标与图标归青简团队所有；本二创由 jeray.zhao（jeray.z@qq.com）维护，源码仓库：https://github.com/nooneknow67/qingjian
+> **本项目是对开源输入法[青简 Qingjian](https://github.com/qingjian-team/qingjian) 的二次开发，不是青简官方版本。** 上游项目名、商标与图标归青简团队所有；本版本由 jeray.zhao（jeray.z@qq.com）维护，源码仓库：https://github.com/nooneknow67/qingjian
 
 ## 这版做了什么
 
