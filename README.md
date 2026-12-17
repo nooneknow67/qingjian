@@ -4,7 +4,7 @@
 
 <h1 align="center">Qingjian Translate（青简翻译输入法）</h1>
 
-<p align="center"><strong>**离线拼音翻译：打中文，出外语。**</strong></p>
+<p align="center"><strong>离线拼音翻译：打中文，出外语。</strong></p>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue" alt="License: GPL-3.0-or-later"></a>
