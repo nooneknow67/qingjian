@@ -13,10 +13,11 @@
 
 `python3 tools/release/releases_json.py --check` 按这些写法检查全部版本。
 
-## 0.4.5-dev · 未发布 · dev（二创版）
+## 0.4.5-dev · 未发布 · alpha
 
 - **Windows：移除旧版（WinUI）设置程序入口**：右键任务栏「中/英」图标与开始菜单只打开新设置界面；旧版程序及其自带的 Windows App Runtime 不再随安装包分发，避免在非输入窗口误触旧式面板。旧版源码仍保留在 `apps/windows/settings`，需要回退时可重新接入
 - 修：兼容旧协议下发的「打开旧版设置」指令时，改为打开新设置界面，不再尝试启动已移除的旧版程序
+- **Windows：升级安装时自动清理上一版残留**：旧版设置程序、Windows App Runtime DLL/资源与语言目录在安装时一并删除，保留词库、资源与许可证目录
 - 输入法在系统切换列表中的显示名改为 `Qingjian Translate`
 
 ## 0.4.2 · 未发布 · stable

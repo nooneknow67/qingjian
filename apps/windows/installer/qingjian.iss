@@ -167,6 +167,24 @@ Filename: "{syswow64}\regsvr32.exe"; Parameters: "/u /s ""{app}\{#TsfDll32}"""; 
 [InstallDelete]
 ; 更早版本装在当前用户「启动」文件夹里的自启快捷方式：与机器级那份并存会起两个 Server（两条状态条）。
 Type: files; Name: "{userstartup}\Qingjian Server.lnk"
+; 上一版随旧版（WinUI）设置程序装上、本版已不再分发的残留：旧 exe、Windows App Runtime 与其语言目录。
+; 新设置程序（bamboo-slip）不依赖这些文件；通配只命中 {app} 顶层，保留目录 assets / data / licenses 无连字符名。
+Type: files; Name: "{app}\qingjian-settings-legacy.exe"
+Type: files; Name: "{app}\*.old-*.exe"
+Type: files; Name: "{app}\microsoft.*.dll"
+Type: files; Name: "{app}\*.pri"
+Type: files; Name: "{app}\coremessagingxp.dll"
+Type: files; Name: "{app}\dcompi.dll"
+Type: files; Name: "{app}\dwmcorei.dll"
+Type: files; Name: "{app}\dwmscenei.dll"
+Type: files; Name: "{app}\dwritecore.dll"
+Type: files; Name: "{app}\marshal.dll"
+Type: files; Name: "{app}\mrm.dll"
+Type: files; Name: "{app}\sessionhandleipcproxystub.dll"
+Type: files; Name: "{app}\winuiedit.dll"
+Type: files; Name: "{app}\wuceffectsi.dll"
+Type: filesandordirs; Name: "{app}\microsoft.ui.xaml"
+Type: filesandordirs; Name: "{app}\*-*"
 ; 更早版本随包的本地模型（三件套、含章·知微与通变的 .qjm）：现在不随包，通变要在设置里下载到用户目录。
 ; 留着的话没下载的用户照样从这里加载到通变，选了「没下载就不用模型」也不灵，还白占一百来 MB。
 Type: filesandordirs; Name: "{app}\data\model"
