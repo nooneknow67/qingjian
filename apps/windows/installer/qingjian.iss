@@ -24,11 +24,10 @@
 #ifndef AppVersionNumeric
   #define AppVersionNumeric AppVersion
 #endif
-; 二创发布前：把下面三项换成你自己的名称/主页（见 FORK-RELEASE-CHECKLIST.md 第 1 节），
-; 不要沿用青简官方署名、官网。
+# 二创发布前：产品名可按需再改；发行商与主页已填作者信息。
 #define AppName "Qingjian Translate"
-#define Publisher "二创作者（待填）"
-#define WebsiteUrl "https://example.com"
+#define Publisher "jeray.zhao"
+#define WebsiteUrl "https://github.com/nooneknow67"
 ; 脚本相对仓库根（ime/）：installer → windows → apps → ime
 #define Repo "..\..\.."
 ; 编译产物目录：与 .cargo/config.toml 的 target-dir 一致（二次开发迁到 F 盘）。

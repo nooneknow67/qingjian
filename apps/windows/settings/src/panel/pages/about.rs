@@ -10,9 +10,9 @@ use crate::panel::{Message, Settings};
 /// QINGJIAN_VERSION 由 build.rs 给：-dev 版接 git 短哈希。
 pub(crate) const VERSION: &str = env!("QINGJIAN_VERSION");
 
-pub(crate) const WEBSITE_URL: &str = "https://example.com";
+pub(crate) const WEBSITE_URL: &str = "https://github.com/nooneknow67";
 
-pub(crate) const REPOSITORY_URL: &str = "https://github.com/<你的账号>/<你的仓库>";
+pub(crate) const REPOSITORY_URL: &str = "https://github.com/nooneknow67/qingjian";
 
 /// 与仓库根 `LICENSE` 一致。
 const LICENSE_NOTE: &str = "基于青简（GPL-3.0-or-later）二次开发，自由软件：可自由使用、修改与再分发，修改后分发须同样开源并保留上游许可证。";

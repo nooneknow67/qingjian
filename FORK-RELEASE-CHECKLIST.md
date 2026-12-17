@@ -5,12 +5,11 @@
 
 ## 1. 身份与命名（避免冒充官方）
 
-- [ ] 二创包名 / 产品名与上游区分：安装脚本 `apps/windows/installer/qingjian.iss` 里
-      `AppName` / `Publisher` / `WebsiteUrl` 已换成你自己的名称与主页（当前仍为上游「青简」）。
-- [ ] 窗口标题、设置页、关于页、托盘提示里的「青简」字样已复核，不出现官方署名。
-- [ ] 二创版名称、版本号、作者写进 `FORK-NOTICE.md` 与本 README；上游名仅作为出处引用。
-- [ ] 图标如需替换，换掉 `apps/windows/tsf/resources/qingjian.ico` 与 `assets/icon/`，
-      并确认不侵犯上游商标。
+- [x] 二创包名 / 产品名与上游区分：安装脚本 `apps/windows/installer/qingjian.iss` 里
+      `AppName` = Qingjian Translate，`Publisher` = jeray.zhao，`WebsiteUrl` 指向作者 GitHub。
+- [x] 窗口标题、设置页、关于页、托盘提示里的官方署名已替换为二创名。
+- [x] 二创版名称、版本号、作者写进 `FORK-NOTICE.md`；上游名仅作为出处引用。
+- [x] 图标已替换为自绘青绿底白色「青」字图标（`tools/release/make_fork_icon.py` 可重生成）。
 
 ## 2. 源码与许可证（GPL 义务）
 

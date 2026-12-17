@@ -1,7 +1,8 @@
 # Qingjian Translate IME（青简二创版）
 
 > 基于开源输入法 [青简 Qingjian](https://github.com/qingjian-team/qingjian)（GPL-3.0-or-later）二次开发的 Windows 离线拼音输入法。
-> **本项目不是青简官方版本**，所有二创改动由本仓库作者负责；上游商标、图标与官方名称归青简团队所有。
+> **本项目不是青简官方版本**，所有二创改动由作者 jeray.zhao（jeray.z@qq.com）负责；上游商标、图标与官方名称归青简团队所有。
+> 源码仓库：https://github.com/nooneknow67/qingjian
 
 ## 这版改了什么
 
