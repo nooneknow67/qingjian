@@ -1,0 +1,179 @@
+# 内置高频口语对照 zh→en（二次开发兜底，MT 之前生效）
+# 格式：词<TAB>[词性. ]译文；多义项第二条可选。
+# 代词
+我	pron. I
+我们	pron. we
+你	pron. you
+你们	pron. you
+他	pron. he
+他们	pron. they
+她	pron. she
+它	pron. it
+自己	pron. myself	pron. yourself
+谁	pron. who
+什么	pron. what
+哪里	pron. where
+什么时候	pron. when
+为什么	adv. why
+怎么	adv. how
+多少	pron. how much
+这个	det. this
+那个	det. that
+这些	det. these
+那些	det. those
+这里	pron. here
+那里	pron. there
+# 判断 / 存在
+是	v. be	v. is
+有	v. have	v. there be
+没有	v. not have	v. without
+没	v. no	adv. not
+在	prep. in	v. at
+不是	v. be not
+有没有	v. have or not
+# 常用动词
+去	v. go
+来	v. come
+走	v. leave	v. walk
+看	v. look	v. see
+听	v. listen	v. hear
+说	v. say	v. speak
+讲	v. say	v. talk
+想	v. think	v. want
+知道	v. know
+觉得	v. think	v. feel
+觉得好	v. feel good
+喜欢	v. like
+爱	v. love
+讨厌	v. hate
+要	v. want	v. need
+需要	v. need
+可以	v. can	v. may
+能	v. can
+会	v. can	v. will
+应该	v. should
+必须	v. must
+能行	adj. OK	adj. possible
+可以的	adj. OK
+行	adj. OK	v. go
+不行	adj. not OK	v. no
+好	adj. good	adv. OK
+不好	adj. bad
+对	adj. right
+错	adj. wrong
+对的	adj. right
+是的	adv. yes
+不是的	adv. no
+明白	v. understand
+理解	v. understand
+记得	v. remember
+忘记	v. forget
+打开	v. open
+关闭	v. close
+开始	v. start
+结束	v. end
+完成	v. finish
+学习	v. learn	v. study
+工作	v. work	n. job
+休息	v. rest
+吃饭	v. eat
+喝水	v. drink water
+睡觉	v. sleep
+起床	v. get up
+回家	v. go home
+出门	v. go out
+回来	v. come back
+进去	v. go in
+出来	v. come out
+进来	v. come in
+过去	v. go over	v. past
+一起	adv. together
+现在	adv. now
+今天	n. today
+明天	n. tomorrow
+昨天	n. yesterday
+早上	n. morning
+晚上	n. evening	n. night
+中午	n. noon
+时间	n. time
+事情	n. thing	n. matter
+东西	n. thing
+地方	n. place
+时候	n. time
+# 副词 / 语气 / 否定
+不	adv. not
+很	adv. very
+非常	adv. very	adv. extremely
+太	adv. too	adv. so
+也	adv. also	adv. too
+都	adv. all	adv. both
+还	adv. still	adv. also
+已经	adv. already
+正在	adv. now	adv. currently
+再	adv. again
+又	adv. again
+只	adv. only
+就	adv. just	adv. then
+才	adv. only then
+却	adv. but	adv. however
+但是	conj. but
+可是	conj. but
+或者	conj. or
+还是	conj. or	adv. still
+和	conj. and
+跟	conj. with
+因为	conj. because
+所以	conj. so	conj. therefore
+如果	conj. if
+虽然	conj. although
+可能	adj. possible	adv. maybe
+也许	adv. maybe	adv. perhaps
+大概	adv. probably
+一定	adv. definitely
+当然	adv. of course
+其实	adv. actually
+本来	adv. originally
+赶紧	adv. hurry up
+马上	adv. right away
+马上就	adv. soon
+终于	adv. finally
+还是	adv. after all
+# 短口语短语
+你好	int. hello
+谢谢	int. thanks	int. thank you
+不客气	int. you're welcome
+对不起	int. sorry
+没关系	int. it's OK	int. no problem
+再见	int. goodbye	int. bye
+晚安	int. good night
+早上好	int. good morning
+晚上好	int. good evening
+请问	int. excuse me
+请问一下	int. may I ask
+你好吗	int. how are you
+我很好	int. I'm fine
+我去	phr. I go
+我来	phr. I'll do it
+我知道	phr. I know
+我明白	phr. I understand
+我觉得	phr. I think
+我喜欢	phr. I like
+我想要	phr. I want
+我可以	phr. I can
+我没有	phr. I don't have
+我不是	phr. I'm not
+不好意思	int. excuse me
+加油	phr. come on	phr. keep it up
+没问题	phr. no problem
+没关系	phr. it doesn't matter
+随便	adj. whatever	adj. casual
+随便你	phr. up to you
+怎么办	phr. what to do
+为什么呢	phr. why is that
+怎么样	phr. how about	phr. how is it
+好不好	phr. OK?	phr. shall we
+是不是	phr. right?	phr. isn't it
+对不对	phr. right?
+好不好用	phr. does it work well
+多少钱	phr. how much
+几点了	phr. what time is it

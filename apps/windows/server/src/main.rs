@@ -214,6 +214,7 @@ fn main() -> ExitCode {
             .filter_map(|name| asset(&root, &format!("emoji/{name}")))
             .collect(),
         language_model: LanguageModelFiles::find(&root.join("data/generated")),
+        mt_dir: Some(root.join("data/mt")).filter(|dir| dir.is_dir()),
         bundled_dicts_dir: bundled_dicts_dir.clone(),
         dictionaries: config.dictionaries.clone(),
         bundled_codes_dir: bundled_codes_dir.clone(),
@@ -237,6 +238,7 @@ fn main() -> ExitCode {
     }
     // 拼音侧与形码侧在 `configure_schemes` 里一起装配（双拼 / 注音 / 混输都在那）
     engine.set_traditional(config.general.traditional());
+    engine.set_commit_translation(config.general.commit_translation);
     engine.set_learning(config.general.learning);
     engine.set_auto_phrase(config.auto_phrase.enabled, config.auto_phrase.max_chars);
     engine.set_mode_keys(config.shortcut.mode);

@@ -49,7 +49,7 @@ pub(super) fn export_logs() {
     };
     log::warn("user exported logs");
     let staging = std::env::temp_dir().join(format!(
-        "qingjian-export-legacy-{}-{}",
+        "qingjian-export-{}-{}",
         std::process::id(),
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)

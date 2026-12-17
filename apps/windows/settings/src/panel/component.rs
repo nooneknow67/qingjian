@@ -60,6 +60,7 @@ impl Component for Settings {
                 self.save("general", "learning_language", general::LANGUAGES[i].1);
             }
             Message::TranslationPos(on) => self.save("general", "translation_pos", on),
+            Message::CommitTranslation(on) => self.save("general", "commit_translation", on),
             Message::PageSize(Some(value)) => {
                 let size = (value.round() as i64).clamp(1, qingjian_platform::MAX_PAGE_SIZE as i64);
                 self.save("general", "page_size", size);
@@ -414,7 +415,7 @@ impl Component for Settings {
     }
 
     fn view(&self, _input: &(), context: &mut ViewContext<Self>) -> View {
-        context.window_title("青简旧版设置");
+        context.window_title("青简设置");
         let item = |tag: &str, label: &str, symbol| {
             KeyedView::new(
                 tag,

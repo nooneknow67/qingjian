@@ -256,6 +256,33 @@ impl Glossary {
         }
     }
 
+    /// 词条迭代（用于合并对照表等内部场景）。
+    pub fn words(&self) -> Vec<&str> {
+        match &self.storage {
+            Storage::Owned(map) => map.keys().map(String::as_str).collect(),
+            Storage::Mapped { entries, .. } => (0..entries.len())
+                .filter_map(|id| self.mapped_word(id as u32))
+                .collect(),
+        }
+    }
+
+    /// 把另一张表里该词的译法并入；已有的译法不重复，超出上限丢弃。
+    pub fn merge(&mut self, word: &str, addition: Translation) {
+        let Storage::Owned(map) = &mut self.storage else {
+            return;
+        };
+        let mut existing = map
+            .remove(word)
+            .unwrap_or_else(|| Translation::new(self.language, vec![]));
+        let mut senses = existing.senses_mut().to_vec();
+        for sense in addition.senses() {
+            if senses.iter().all(|s| s.text != sense.text) && senses.len() < Translation::MAX_SENSES {
+                senses.push(sense.clone());
+            }
+        }
+        map.insert(word.to_owned(), Translation::new(self.language, senses));
+    }
+
     pub fn len(&self) -> usize {
         match &self.storage {
             Storage::Owned(map) => map.len(),
@@ -278,6 +305,11 @@ impl Glossary {
 
     /// 映射表里第 `id` 个词的译文。
     fn mapped_translation(&self, id: u32) -> Option<Translation> {
+        self.mapped_translation_full(id, Translation::MAX_SENSES)
+    }
+
+    /// 映射表里第 `id` 个词的译文；`cap` 限制返回的释义条数（候选窗显示用小值，二次选择用全量）。
+    fn mapped_translation_full(&self, id: u32, cap: usize) -> Option<Translation> {
         let Storage::Mapped {
             text,
             entries,
@@ -295,6 +327,7 @@ impl Glossary {
         let records = senses.get(start..start + usize::from(e.sense_count))?;
         let senses: Vec<Sense> = records
             .iter()
+            .take(cap)
             .filter_map(|r| {
                 let text = slice(r.text_start, r.text_len)?;
                 let reading = slice(r.reading_start, r.reading_len)?;
@@ -320,6 +353,9 @@ pub(crate) fn parse_sense(field: &str) -> Sense {
         }
         _ => (field, None),
     };
+    // 同一义项字段里若还混着全角间隔号分隔的多条（旧表写法 `v. be · v. is`），
+    // 这里只取第一条：多条义项必须用 Tab 分列，不能在一个字段里用 · 拼。
+    let field = field.split('·').next().unwrap_or(field).trim();
     if let Some((head, rest)) = field.split_once(' ')
         && head.ends_with('.')
         && let Ok(part_of_speech) = head.parse::<PartOfSpeech>()
@@ -355,6 +391,21 @@ impl Translator for Glossary {
             }
         }
     }
+
+    /// 二次选择展开用：不截断释义条数，返回该词的全部译法。
+    fn senses_all(&self, text: &str) -> Option<Translation> {
+        match &self.storage {
+            Storage::Owned(map) => map.get(text).cloned().map(|mut t| {
+                // Owned 表的 Translation 构造时已截断到 MAX_SENSES；这里不再扩容，全量以 qj 表为准。
+                let _ = &mut t;
+                t
+            }),
+            Storage::Mapped { index, .. } => {
+                let id = hash::find(index, text, |id| self.mapped_word(id).unwrap_or(""))?;
+                self.mapped_translation_full(id, Translation::MAX_SENSES)
+            }
+        }
+    }
 }
 
 #[cfg(test)]
@@ -362,15 +413,15 @@ mod tests {
     use super::*;
 
     #[test]
-    fn parses_up_to_two_senses_with_optional_part_of_speech() {
+    fn parses_up_to_max_senses_with_optional_part_of_speech() {
         let glossary = Glossary::parse(
             Language::English,
-            "# 注释\n开发\tv. develop\tn. development\tn. exploitation\n中文\tChinese language\n",
+            "# 注释\n开发\tv. develop\tn. development\tn. exploitation\tv. exploit\n中文\tChinese language\n",
         )
         .unwrap();
         let translation = glossary.translate("开发").unwrap();
         assert_eq!(translation.language, Language::English);
-        assert_eq!(translation.senses().len(), 2);
+        assert_eq!(translation.senses().len(), Translation::MAX_SENSES);
         assert_eq!(
             translation.senses()[1].part_of_speech,
             Some(PartOfSpeech::Noun)

@@ -25,6 +25,15 @@ $ErrorActionPreference = 'Stop'
 
 # 仓库根：本脚本在 apps\windows\installer 下，往上三层是 ime\。
 $Repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..')).Path
+# 编译产物目录：与 .cargo/config.toml 的 target-dir 保持一致（二次开发迁到 F 盘，避免占 C 盘）。
+$Target = Join-Path $Repo 'target'
+if (Test-Path (Join-Path $Repo '.cargo\config.toml')) {
+  $cfg = Get-Content (Join-Path $Repo '.cargo\config.toml') -Raw
+  if ($cfg -match 'target-dir\s*=\s*"([^"]+)"') {
+    $dir = $Matches[1] -replace '/', '\'
+    if ([IO.Path]::IsPathRooted($dir)) { $Target = $dir } else { $Target = Join-Path $Repo $dir }
+  }
+}
 $Iss  = Join-Path $PSScriptRoot 'qingjian.iss'
 
 # uiAccess 跟着 -Sign 走（server\build.rs 读这个变量，改了会自动重编 Server）；理由见 -Sign 的说明。
@@ -53,7 +62,10 @@ $data = @(
     'data\generated\dicts\idioms.qj',
     'data\generated\dicts\general.qj',
     'data\generated\schemes\wubi86.qj',
-    'data\generated\codes\*.qj'
+    'data\generated\codes\*.qj',
+    'data\mt\zh-en\model.zhen.intgemm.alphas.bin',
+    'data\mt\zh-en\vocab.zhen.spm',
+    'data\mt\zh-en\lex.50.50.zhen.s2t.bin'
 )
 $absent = @($data | Where-Object { -not (Test-Path (Join-Path $Repo $_)) })
 if ($absent.Count -gt 0) {
@@ -71,7 +83,7 @@ if (-not $SkipBuild) {
             if (git status --porcelain 2>$null) { $build = "$build+" }
             $env:QINGJIAN_BUILD = "$build · $(Get-Date -Format yyyy-MM-dd)"
         }
-        cargo build --release --locked -p qingjian-windows-server -p qingjian-windows-tsf -p qingjian-settings -p qingjian-clipboard-app -p qingjian-windows-settings
+        cargo build --release --locked -p qingjian-windows-server -p qingjian-windows-tsf -p qingjian-settings -p qingjian-clipboard-app -p qingjian-windows-settings -p qingjian-settings
         if ($LASTEXITCODE -ne 0) { throw "cargo build 失败（退出码 $LASTEXITCODE）" }
         cargo build --release --locked -p qingjian-windows-tsf --target i686-pc-windows-msvc
         if ($LASTEXITCODE -ne 0) { throw "32 位 DLL cargo build 失败（退出码 $LASTEXITCODE）" }
@@ -88,14 +100,14 @@ $targets = @(
     'release\qingjian-settings-legacy.exe'
 )
 foreach ($t in $targets) {
-    $p = Join-Path $Repo "target\$t"
+    $p = Join-Path $Target "$t"
     if (-not (Test-Path $p)) { throw "缺产物 $p，先跑一次不带 -SkipBuild 的构建" }
 }
 
 # 1.2) 自包含 Windows App Runtime：设置程序不再依赖机器上装的框架包（Windows 10 上框架依赖的引导用不了，
 #      见 apps\windows\settings\build.rs）。cargo 构建时 windows-reactor-setup 已按清单把运行时铺到
 #      target\release\，这里挑进暂存目录；target\release 里还有 deps\ 之类的中间产物，不能整个目录装。
-$runtimeStage = Join-Path $Repo 'target\installer\settings-runtime'
+$runtimeStage = Join-Path $Target 'installer\settings-runtime'
 $runtimeList  = Join-Path $PSScriptRoot 'settings-runtime.txt'
 # 清单是 UTF-8 且带中文注释：不指定编码时 PowerShell 5.1 按 GBK 读，注释末尾的字节会吞掉换行，紧跟其后的一项被当成注释漏掉。
 $wanted = Get-Content $runtimeList -Encoding UTF8 | Where-Object { $_ -and -not $_.StartsWith('#') } | ForEach-Object { $_.Trim() }
@@ -103,7 +115,7 @@ if (Test-Path $runtimeStage) { Remove-Item $runtimeStage -Recurse -Force }
 New-Item -ItemType Directory -Path $runtimeStage -Force | Out-Null
 $missing = @()
 foreach ($name in $wanted) {
-    $src = Join-Path $Repo "target\release\$name"
+    $src = Join-Path $Target "release\$name"
     if (Test-Path $src) {
         Copy-Item $src -Destination (Join-Path $runtimeStage $name) -Recurse -Force
     } else {
@@ -120,7 +132,7 @@ Write-Host "自包含运行时 $($wanted.Count) 项 → target\installer\setting
 # 1.5) 签名（必须在 iscc 打包前：Inno 把已签的文件原样拷进安装包）。
 if ($Sign) {
     Write-Host '自签产物（uiAccess 要求 Server 代码签名）…' -ForegroundColor Cyan
-    $binaries = $targets | ForEach-Object { Join-Path $Repo "target\$_" }
+    $binaries = $targets | ForEach-Object { Join-Path $Target $_ }
     & (Join-Path $PSScriptRoot 'sign-local.ps1') -Path $binaries
 }
 
@@ -169,5 +181,5 @@ Write-Host "用 $iscc" -ForegroundColor Cyan
 & $iscc "/DAppVersion=$Version" "/DAppVersionNumeric=$VersionNumeric" $Iss
 if ($LASTEXITCODE -ne 0) { throw "iscc 失败（退出码 $LASTEXITCODE）" }
 
-$out = Join-Path $Repo "target\installer\qingjian-$Version-windows-x86_64-setup.exe"
+$out = Join-Path $Target "installer\qingjian-$Version-windows-x86_64-setup.exe"
 Write-Host "完成：$out" -ForegroundColor Green

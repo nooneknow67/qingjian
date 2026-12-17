@@ -335,6 +335,14 @@ pub struct Args {
     #[arg(long, requires = "eval_cold")]
     pub cold_model: Option<PathBuf>,
 
+    /// 上屏译文模式（二次开发）：选词后上屏目标语言译文而不是汉字；目标语言跟随 --language
+    #[arg(long)]
+    pub commit_translation: bool,
+
+    /// 离线 MT 模型目录（二次开发）：词典查不到时由本地模型翻译；缺省 data/mt，目录不存在则不挂
+    #[arg(long)]
+    pub mt_dir: Option<PathBuf>,
+
     /// 直接查询这些拼音后退出；不给则进入交互模式
     pub inputs: Vec<String>,
 }

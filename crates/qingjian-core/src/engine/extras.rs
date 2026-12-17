@@ -265,6 +265,12 @@ impl Engine {
     /// 防止前排删词把英文块往前顺移；只把早于目标位的英文段（连同紧随其后的 emoji / 颜文字 / 符号）
     /// 按原序往后挪，已被降权到目标位之后的英文不动。没有中文候选（`github`）时英文照旧在最前。
     pub(super) fn place_english(&self, items: &mut Vec<Candidate>) {
+        // 上屏译文模式（二次开发）：英文词、emoji/颜文字/符号全部降到汉字候选末尾，
+        // 优先展示可上屏译文的汉字；译文模式关掉后恢复原版混排。
+        if self.commit_translation_on {
+            self.place_non_chinese_last(items);
+            return;
+        }
         if self.english_min_position <= 1
             || !items
                 .iter()
@@ -307,6 +313,29 @@ impl Engine {
         let position = target.min(kept.len());
         kept.splice(position..position, moved);
         *items = kept;
+    }
+
+    /// 上屏译文模式专用：把英文词、emoji、颜文字、符号候选整体排到中文/整句候选之后，各自保持原序。
+    /// 全是英文（整段打英文词）时不动；没有中文候选就没有可上屏译文的对象，不做重排。
+    fn place_non_chinese_last(&self, items: &mut Vec<Candidate>) {
+        let has_zh = items
+            .iter()
+            .any(|c| matches!(c.kind, CandidateKind::Chinese | CandidateKind::Sentence | CandidateKind::Generated));
+        if !has_zh {
+            return;
+        }
+        let mut zh = Vec::with_capacity(items.len());
+        let mut other = Vec::new();
+        for candidate in items.drain(..) {
+            match candidate.kind {
+                CandidateKind::English | CandidateKind::Emoji | CandidateKind::Kaomoji | CandidateKind::Symbol => {
+                    other.push(candidate);
+                }
+                _ => zh.push(candidate),
+            }
+        }
+        zh.append(&mut other);
+        *items = zh;
     }
 
     /// 给英文候选用的词表，个人的在前、随包的在后；一张都没有就是空。

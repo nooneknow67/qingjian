@@ -78,6 +78,15 @@ pub(crate) fn view(settings: &Settings, context: &mut ViewContext<Settings>) -> 
                 .on_toggled(context.callback(Message::TranslationPos)),
         ),
         field(
+            "选词后上屏译文",
+            "二次开发开关：选词后上屏目标语言译文（nihao 选「你好」上屏 hello），而不是汉字；\
+             多义词先出译法列表再选。关掉则按原版上屏汉字。「不显示译文」时此项无效。",
+            ToggleSwitch::new()
+                .is_on(g.commit_translation)
+                .is_enabled(!g.learning_language_off())
+                .on_toggled(context.callback(Message::CommitTranslation)),
+        ),
+        field(
             "每页候选数",
             "",
             NumberBox::new()

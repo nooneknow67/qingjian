@@ -112,6 +112,9 @@ pub struct Router {
     /// 这轮查询里动过高亮：动过就不再拿重排结果换掉候选；注音模式数字键动过之后才选词。
     navigated: bool,
 
+    /// 多译文二次选择进行态：选中词/短语后展开译法列表；`None` 为普通候选态。
+    sense_picker: Option<crate::dispatch::composed::SensePicker>,
+
     /// 上次把学习数据落盘的时间。
     last_flush: Instant,
 
@@ -221,6 +224,7 @@ impl Router {
             grid: None,
             focus: Focus::default(),
             navigated: false,
+            sense_picker: None,
             last_flush: Instant::now(),
             reload: None,
             candidates: Box::new(NoopSink),

@@ -32,6 +32,11 @@ pub fn list(dir: &Path) -> Vec<(String, PathBuf)> {
         .filter_map(Result::ok)
         .map(|entry| entry.path())
         .filter_map(|path| {
+            // 跳过 `._` 开头的 macOS AppleDouble 元数据（解压/打包残留），别把它当码表去读魔数。
+            let name = path.file_name()?.to_str()?;
+            if name.starts_with("._") {
+                return None;
+            }
             (path.extension()?.to_str()? == EXTENSION).then(|| {
                 let stem = path.file_stem()?.to_str()?.to_owned();
                 Some((stem, path))

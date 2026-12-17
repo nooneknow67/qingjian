@@ -49,3 +49,15 @@ pub(crate) struct TypedKeys {
     pub(crate) text: String,
     pub(crate) cursor: usize,
 }
+
+/// 多译文二次选择暂存：被选中的词/短语候选 + 它的全部译法文本。
+///
+/// 选词后若该词有多条译法，先进入这个状态：数字键选第几条上屏，Esc / 退格退回候选窗。
+/// 整句、生成整句不进入此状态（只有单条译文）。
+pub(crate) struct SensePicker {
+    /// 被选中的候选（汉字文本、音节、类型都保留，供学习与拼音消耗）。
+    pub(crate) candidate: qingjian_core::Candidate,
+
+    /// 全量译法，按常用程度排序；下标即 `commit_translation` 的 `sense`。
+    pub(crate) senses: Vec<String>,
+}

@@ -30,11 +30,7 @@ impl Engine {
     /// 返回第 `sense` 条释义的译文（0 是第一条，日文不带注音）。候选没有那么多条释义时不动，返回 `None`。
     /// 译词接在西文词后面时前面补一个空格（`word_space_before`），不看自动空格开没开。
     pub fn commit_translation(&mut self, candidate: &Candidate, sense: usize) -> Option<String> {
-        let text = candidate
-            .translation
-            .as_ref()
-            .and_then(|t| t.senses().get(sense))
-            .map(|s| s.text.clone())?;
+        let text = self.commit_translation_text(candidate, sense)?;
         let lead = self.word_space_before(&text) || self.auto_space_before(&text);
         self.commit_with(candidate, InputSource::Translation, Some(sense));
         // 应用里收到的是译文：退格计数与自动空格的上文都按译文算；补的空格已单独记成一次直通，这里不再算进去
@@ -45,6 +41,72 @@ impl Engine {
         }
         let text = if lead { format!(" {text}") } else { text };
         Some(self.take_held() + &text)
+    }
+
+    /// 取候选第 `sense` 条释义的译文纯文本；候选没标译文时按候选窗的查法补查一次，仍没有就 `None`。
+    /// 不做学习、不改缓冲区，只负责把译文文本解出来。
+    /// 二次选择（`sense` 超过候选窗并列条数）时回查全量译法，再按序号取。
+    fn commit_translation_text(&mut self, candidate: &Candidate, sense: usize) -> Option<String> {
+        let translation = candidate
+            .translation
+            .as_ref()
+            .cloned()
+            .or_else(|| {
+                let simplified = self.traditional.restore(&candidate.text);
+                // 上屏回查：走阻塞等待，让后台预翻译刚出结果的整句/短语能等到译文；超时回退上屏汉字。
+                self.translator
+                    .translate_blocking(simplified.as_deref().unwrap_or(&candidate.text))
+                    .or_else(|| {
+                        self.displayed_translation(
+                            candidate.kind,
+                            simplified.as_deref().unwrap_or(&candidate.text),
+                        )
+                    })
+            })?;
+        if sense < translation.sense_count() {
+            // 上屏只取译文纯文本；词性缩写、读音、音标等标注留在候选窗显示。
+            return translation.senses().get(sense).map(|sense| sense.text.trim().to_owned());
+        }
+        // 选中的译法不在候选窗那份里：回查全量译法（多义词的后续译法）。
+        let simplified = self.traditional.restore(&candidate.text);
+        let full = self
+            .translator
+            .senses_all(simplified.as_deref().unwrap_or(&candidate.text))?;
+        full.senses().get(sense).map(|sense| sense.text.trim().to_owned())
+    }
+
+    /// 「上屏译文」模式下：中文选词上屏目标语言译文（第一条释义）；没有译文时退回上屏汉字，
+    /// 保证用户始终能打出字。学习、拼音消耗、上下文链仍按汉字走（见 [`Self::commit_with`]）。
+    pub fn commit_maybe_translation(&mut self, candidate: &Candidate) -> String {
+        if self.commit_translation_on
+            && matches!(
+                candidate.kind,
+                CandidateKind::Chinese | CandidateKind::Cloud | CandidateKind::Sentence | CandidateKind::Generated
+            )
+        {
+            if let Some(text) = self.commit_translation_text(candidate, 0) {
+                let lead = self.word_space_before(&text) || self.auto_space_before(&text);
+                let before = self.hold_selections.then(|| self.composition.clone());
+                let previous_log_id = self.recent_commits.last().map(|commit| commit.log_id);
+                self.commit_with(candidate, InputSource::Translation, Some(0));
+                let learned =
+                    self.recent_commits.last().map(|commit| commit.log_id) != previous_log_id;
+                // 应用里收到的是译文：退格计数、自动空格上文、西文词尾都按译文算；补的空格已记成直通
+                if let Some(last) = self.recent_commits.last_mut() {
+                    last.chars = text.chars().count();
+                    last.tail = text.chars().last();
+                    last.english_tail =
+                        crate::spacing::trailing_spaced_word(&text).map(str::to_owned);
+                }
+                let text = if lead { format!(" {text}") } else { text };
+                self.hold_or_release(before, text, learned)
+            } else {
+                // 释义表没覆盖这个词：退回到上屏汉字，避免按键被吞
+                self.commit(candidate)
+            }
+        } else {
+            self.commit(candidate)
+        }
     }
 
     /// 候选比输入短时（`kaifazhe` 选了 开发），剩余拼音留在缓冲区，壳应接着 [`Self::query`]；

@@ -107,6 +107,13 @@ impl Router {
                 tracing::debug!("opening symbol panel from status/menu");
                 self.open_panel_for(self.mode_session);
             }
+            StatusEvent::ToggleCommitTranslation => {
+                // 二次开发：译文上屏 ⇄ 汉字上屏。当场改 Engine 开关并写回配置，热加载一拍后配置也对齐。
+                let next = !self.engine.commits_translation();
+                self.engine.set_commit_translation(next);
+                self.persist("general", "commit_translation", next);
+                tracing::debug!(commit_translation = next, "toggled commit-translation mode");
+            }
             StatusEvent::OpenSettings => {
                 self.status.open_settings();
                 return;
@@ -152,6 +159,9 @@ impl Router {
             IndicatorCommand::OpenLegacySettings => self.status.open_legacy_settings(),
             IndicatorCommand::OpenDownload => self.status.open_download(),
             IndicatorCommand::OpenSymbolPanel => self.open_panel_for(self.mode_session),
+            IndicatorCommand::ToggleCommitTranslation => {
+                self.handle_status_event(StatusEvent::ToggleCommitTranslation)
+            }
             IndicatorCommand::ShowMenu { x, y } => {
                 let english = self.english && self.config.english_mode;
                 self.status.show_indicator_menu(IndicatorMenu {
@@ -161,6 +171,7 @@ impl Router {
                     full_width: self.full_width_for(english),
                     status_bar: self.config.status_enabled,
                     update_available: self.update_available(),
+                    commit_translation: self.engine.commits_translation(),
                 });
             }
         }

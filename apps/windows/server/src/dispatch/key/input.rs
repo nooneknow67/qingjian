@@ -12,6 +12,10 @@ impl Router {
     /// 功能键靠键码，其余靠字符。组句中修饰键 + 数字是快捷键；带 Ctrl / Alt / Win 而没配到快捷键的键归应用。
     /// 表达式模式里 Shift + 数字打的是 `^ * ( )`，不当快捷键。
     pub(crate) fn apply_key(&mut self, event: &KeyEvent) -> Effect {
+        // 多译文二次选择态：数字选译法，Esc / 退格 / 回车退回候选窗，其余键先退出选择态再按普通键处理。
+        if self.in_sense_picker() {
+            return self.apply_sense_picker_key(event);
+        }
         if event.modifiers.vietnamese_mode {
             return self.apply_vietnamese(event);
         }
@@ -693,6 +697,25 @@ impl Router {
         }
         self.engine.push(c);
         Effect::Changed(None)
+    }
+
+    /// 二次选择态按键：数字选第 N 条译法上屏；Esc / 退格 / 回车退回候选窗；其他字符退出选择态后再分派。
+    fn apply_sense_picker_key(&mut self, event: &KeyEvent) -> Effect {
+        if let Some(digit) = codes::digit(event)
+            && let Some(text) = self.commit_picked_sense(digit - 1)
+        {
+            return Effect::Changed(Some(text));
+        }
+        match event.virtual_key {
+            codes::ESCAPE | codes::BACK | codes::RETURN => {
+                self.cancel_sense_picker();
+                Effect::Changed(None)
+            }
+            _ => {
+                self.cancel_sense_picker();
+                self.apply_key(event)
+            }
+        }
     }
 
     /// 数字键在当前页对应的格子下标；这一页没有这一格（`gpt6` 只有三个候选）返回 `None`，数字当内容进缓冲区。

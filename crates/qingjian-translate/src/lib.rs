@@ -15,18 +15,24 @@
 //! [`PersonalGlossary`] 是用户目录里的个人释义表（释义兜底写入、可手改），[`LayeredTranslator`] 把它叠在随包表上面。
 //! [`downloaded_glossary`] 是设置页下载的释义表的位置，壳先找它再找随包的。
 
-#![forbid(unsafe_code)]
+// mt.rs 内把 fxtranslate Engine 包成 Send 以独占移入后台解码线程（见该文件说明），
+// 需关闭 forbid/deny unsafe。
+#![allow(unsafe_code)]
 
 mod downloaded;
 mod error;
 mod glossary;
 mod layered_translator;
 mod level_table;
+mod mt;
 mod personal_glossary;
+mod spoken;
 
 pub use downloaded::{DOWNLOADED_DIR, downloaded_glossary};
 pub use error::GlossaryError;
 pub use glossary::Glossary;
 pub use layered_translator::LayeredTranslator;
 pub use level_table::LevelTable;
+pub use mt::{init_shared, shared, MtTranslator};
 pub use personal_glossary::PersonalGlossary;
+pub use spoken::spoken_glossary;

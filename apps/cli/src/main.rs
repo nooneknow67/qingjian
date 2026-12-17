@@ -35,7 +35,7 @@ use qingjian_lm::{LanguageModelFiles, TrigramModel};
 use qingjian_platform::pronunciations::{ENGLISH_PRONUNCIATIONS_FILE, load_english_pronunciations};
 use qingjian_platform::{Config, Scheme, code_schemes, shuangpin_schemes};
 use qingjian_predict::CloudPredictor;
-use qingjian_translate::Glossary;
+use qingjian_translate::{Glossary, LayeredTranslator, MtTranslator};
 
 use crate::args::Args;
 use crate::error::CliError;
@@ -59,6 +59,7 @@ fn run() -> Result<(), CliError> {
     let mut engine = build_engine(&args)?;
     tracing::info!(total_ms = started.elapsed().as_millis(), "Engine 就绪");
     engine.set_english_mode(args.english_mode);
+    engine.set_commit_translation(args.commit_translation);
     engine.set_chinese_first(args.chinese_first);
     engine.set_spelling_correction(!args.no_spelling_correction);
     engine.set_zero_initial_abbreviation(args.zero_initial_abbreviation);
@@ -263,6 +264,17 @@ fn build_engine(args: &Args) -> Result<Engine, CliError> {
     let started = Instant::now();
     let glossary = Glossary::from_path(language, &glossary_path)?;
     let glossary_load = started.elapsed();
+
+    // 离线 MT 兜底：词典两级查不到的词/整句由本地模型翻译；模型目录缺失则回退纯词典
+    let mt_dir = args
+        .mt_dir
+        .clone()
+        .unwrap_or_else(|| PathBuf::from("data/mt"));
+    let mt = MtTranslator::load(&mt_dir, Language::Chinese, language);
+    tracing::info!(mt = mt.is_some(), dir = %mt_dir.display(), "离线 MT 引擎装配结果");
+    let glosses = glossary.len();
+    let mut translator = LayeredTranslator::new(glossary, qingjian_translate::PersonalGlossary::in_memory(language));
+    translator.set_mt(mt);
     let english_path = args.english.clone().or_else(|| {
         let path = args::default_data_file("english.tsv");
         path.is_file().then_some(path)
@@ -282,7 +294,7 @@ fn build_engine(args: &Args) -> Result<Engine, CliError> {
         dict = %dict_path.display(),
         entries = dictionary.len(),
         glossary = %glossary_path.display(),
-        glosses = glossary.len(),
+        glosses,
         english = english.as_ref().map_or(0, WordList::len),
         learned = learner.len(),
         dict_ms = dict_load.as_millis(),
@@ -291,7 +303,7 @@ fn build_engine(args: &Args) -> Result<Engine, CliError> {
         "data loaded"
     );
     let mut engine = Engine::new(dictionary)
-        .with_translator(Box::new(glossary))
+        .with_translator(Box::new(translator))
         .with_learner(Box::new(learner));
     // 回放按日志逐键重喂：日志里选词之后的退格删的是字母，不是撤回选择
     engine.set_hold_selections(false);

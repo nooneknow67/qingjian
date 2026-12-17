@@ -206,7 +206,7 @@ fn format_candidate(candidate: &Candidate, width: usize) -> String {
         .translation
         .as_ref()
         .map(|t| {
-            t.senses()
+            t.display_senses()
                 .iter()
                 .map(|s| {
                     // 日文译词按汉字段注平假名：開発(かいはつ)する

@@ -263,6 +263,8 @@ pub const TEMPLATE: &str = concat!(
 [general]
 # 学习语言（en 英语 / ja 日语 / es 西班牙语 / de 德语 / off 不显示译文）：候选旁显示哪种语言的译文，要有对应的释义表才生效
 learning_language = "en"
+# 上屏译文模式：选词后上屏译文而不是汉字（nihao 选「你好」上屏 hello）；目标语言跟随 learning_language。二次开发版缺省开
+commit_translation = true
 # 每页候选数（1–10，缺省 9）：调到 10 时第 10 个用数字键 0 选
 page_size = 9
 # 翻页键对：前一个上一页、后一个下一页。可选 "[]"、",." 或 "-="

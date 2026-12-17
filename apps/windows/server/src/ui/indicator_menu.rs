@@ -33,6 +33,7 @@ const ID_SETTINGS: u32 = 5;
 const ID_DOWNLOAD: u32 = 6;
 const ID_SYMBOL_PANEL: u32 = 7;
 const ID_LEGACY_SETTINGS: u32 = 8;
+const ID_COMMIT_TRANSLATION: u32 = 9;
 
 /// 另起一条短命线程在 `menu.point` 弹出右键菜单；点中的项经 `on_status` 发回 Router 工人线程。
 pub(super) fn show(menu: IndicatorMenu, on_status: StatusEvents) {
@@ -128,7 +129,13 @@ fn run_popup(owner: HWND, state: &IndicatorMenu) -> Option<StatusEvent> {
         )));
     }
     items.push(Some((ID_SETTINGS, "设置…", MENU_ITEM_FLAGS(0))));
-    items.push(Some((ID_LEGACY_SETTINGS, "旧版设置…", MENU_ITEM_FLAGS(0))));
+    // 旧版（WinUI）设置仅作回退，不在右键菜单露出，避免误触；需要时从开始菜单「青简旧版设置」打开。
+    items.push(None);
+    items.push(Some((
+        ID_COMMIT_TRANSLATION,
+        "上屏译文（关=上屏汉字）",
+        checked(state.commit_translation),
+    )));
 
     let menu = unsafe { CreatePopupMenu() }.ok()?;
     for item in items {
@@ -163,6 +170,7 @@ fn map_menu_id(id: u32) -> Option<StatusEvent> {
         ID_LEGACY_SETTINGS => Some(StatusEvent::OpenLegacySettings),
         ID_DOWNLOAD => Some(StatusEvent::OpenDownload),
         ID_SYMBOL_PANEL => Some(StatusEvent::OpenSymbolPanel),
+        ID_COMMIT_TRANSLATION => Some(StatusEvent::ToggleCommitTranslation),
         _ => None,
     }
 }

@@ -189,6 +189,10 @@ pub struct Engine {
     /// 中西文混排自动补空格（配置 `[general] auto_space`，缺省关）。见 [`crate::spacing`]。
     auto_space: bool,
 
+    /// 「上屏译文」模式（二次开发）：中文候选选词后上屏目标语言译文而不是汉字；
+    /// 学习、拼音消耗、上下文链仍按汉字走。关着时与原版完全一致（上屏汉字）。
+    commit_translation_on: bool,
+
     /// 中文模式下 Shift+字母进组句缓冲区（配置 `[general] shift_letter = "compose"`，缺省关）。
     /// 关着由壳直接把大写字母交给应用，Core 这一路就不该收——否则 `Cpan` 这种会被当成拼音。
     shift_letter_compose: bool,
@@ -654,6 +658,7 @@ impl Engine {
             show_english_pronunciation: false,
             english_pronunciations: None,
             auto_space: false,
+            commit_translation_on: false,
             shift_letter_compose: false,
             predictor: Box::new(NoPredictor),
             translation_predictor: None,

@@ -77,6 +77,15 @@ pub fn candidates(ui: &mut Ui<Message>, page: &Page) -> Result<Vec<NodeId>, Rend
         toggle_info(
             ui,
             page,
+            tr("candidates.commit_translation"),
+            Some(tr("candidates.commit_translation_info")),
+            ("general", "commit_translation"),
+            general.commit_translation,
+            general.learning_language_off(),
+        )?,
+        toggle_info(
+            ui,
+            page,
             tr("candidates.english_pronunciation"),
             Some(tr("candidates.english_pronunciation_info")),
             ("general", "show_english_pronunciation"),

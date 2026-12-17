@@ -7,7 +7,7 @@ use qingjian_core::{
 use qingjian_platform::PreeditMode;
 use qingjian_platform::protocol::{Frame, PROTOCOL_VERSION, PreeditKind, PreeditSegment};
 
-use super::{Composed, marked_parts};
+use super::{Composed, SensePicker, marked_parts};
 use crate::dispatch::Router;
 
 impl Router {
@@ -107,6 +107,9 @@ impl Router {
     }
 
     fn composed_frame(&self) -> Frame {
+        if let Some(picker) = self.sense_picker() {
+            return self.sense_picker_frame(picker);
+        }
         match &self.composed {
             None => Frame::default(),
             Some(Composed::Vietnamese { text, candidates }) => Frame {
@@ -273,6 +276,51 @@ impl Router {
             }
         }
     }
+}
+
+impl Router {
+    /// 多译文二次选择帧：preedit 保留被选汉字（组句还没消耗），候选窗列出全部译法，序号 1..N。
+    fn sense_picker_frame(&self, picker: &SensePicker) -> Frame {
+    let items: Vec<Candidate> = picker
+        .senses
+        .iter()
+        .map(|text| Candidate {
+            text: text.clone(),
+            kind: CandidateKind::English,
+            syllables: Vec::new(),
+            reading: None,
+            translation: None,
+            aux_code: None,
+        })
+        .collect();
+    let preedit = vec![PreeditSegment {
+        text: picker.candidate.text.clone(),
+        kind: PreeditKind::Typed,
+    }];
+    Frame {
+        preedit,
+        preedit_mode: self.config.preedit,
+        cursor: picker.candidate.text.chars().count(),
+        window_preedit: None,
+        candidates: CandidateList { items },
+        highlight: 0,
+        page: 0,
+        page_count: 1,
+        layout: self.config.layout,
+        columns: 0,
+        column_ems: Vec::new(),
+        appearance: self.config.appearance,
+        aux_code_show: false,
+        translation_pos: self.config.translation_pos,
+        english_reading_ipa: self.config.show_english_pronunciation,
+        sentence: None,
+        notice: Some(format!("选择译法（1–{}，Esc 退回）", picker.senses.len())),
+        symbol_panel: false,
+        panel_text_box: false,
+        syllable_jump_mask: 0,
+        differs: Vec::new(),
+    }
+}
 }
 
 /// 矩阵视口里空位的占位候选：文本为空，渲染端按空格子画。

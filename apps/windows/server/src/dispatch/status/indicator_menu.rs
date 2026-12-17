@@ -20,4 +20,7 @@ pub struct IndicatorMenu {
 
     /// 是否查到了新版本，决定是否露出「有新版本，前往下载…」。
     pub update_available: bool,
+
+    /// 二次开发：当前是否「上屏译文」模式（选中时上屏目标语言译文，否则上屏汉字）。
+    pub commit_translation: bool,
 }

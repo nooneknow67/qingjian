@@ -46,6 +46,11 @@ pub struct GeneralConfig {
     /// 学习语言（ISO 639-1，`en` / `ja` / `es` / `vi` / `de`；`off` 不显示译文）：候选旁显示哪种语言的译文。要有对应的释义表文件才生效。
     pub learning_language: String,
 
+    /// 「上屏译文」模式（二次开发）：选词后上屏目标语言译文而不是汉字（`nihao` 选「你好」上屏 `hello`）。
+    /// 二次开发版缺省开；目标语言跟随 [`Self::learning_language`]。
+    #[serde(default = "default_commit_translation")]
+    pub commit_translation: bool,
+
     /// 译词旁是否显示词性标注（v. / n. / adj. / phr. 等，`开发` → v. develop）。缺省开：关掉只留译词。
     /// 译文整体关掉（[`Self::learning_language`] 为 `off`）时此项无效果。
     pub translation_pos: bool,
@@ -298,6 +303,11 @@ pub struct GeneralConfig {
     pub menubar_indicator: bool,
 }
 
+/// 「上屏译文」缺省：二次开发版开箱即上屏译文。
+fn default_commit_translation() -> bool {
+    true
+}
+
 /// 界面语言跟随系统的配置写法。
 pub const UI_LANGUAGE_SYSTEM: &str = "system";
 
@@ -308,6 +318,7 @@ impl Default for GeneralConfig {
     fn default() -> Self {
         Self {
             learning_language: "en".to_owned(),
+            commit_translation: true,
             translation_pos: true,
             show_tones: false,
             candidate_diff_highlight: true,

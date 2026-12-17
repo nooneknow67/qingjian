@@ -10,6 +10,8 @@ pub(crate) enum Message {
     LearningLanguage(Option<usize>),
     /// 译词旁是否显示词性标注（`[general] translation_pos`）。
     TranslationPos(bool),
+    /// 选词后上屏译文而非汉字（`[general] commit_translation`），二次开发开关。
+    CommitTranslation(bool),
     PageSize(Option<f64>),
     Scheme(Option<usize>),
     ShuangpinRawPreedit(bool),

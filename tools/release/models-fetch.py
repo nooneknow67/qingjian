@@ -22,7 +22,18 @@ from mirror import download, fetch_bytes, sha256
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 LOCK = ROOT / "tools/release/models.lock"
-CACHE = ROOT / "target/release-data/models"
+def _target_dir() -> Path:
+    cfg = ROOT / ".cargo/config.toml"
+    if cfg.exists():
+        for line in cfg.read_text("utf-8").splitlines():
+            if "target-dir" in line:
+                _, _, rhs = line.partition("=")
+                rhs = rhs.strip().strip('"')
+                if Path(rhs).is_absolute():
+                    return Path(rhs)
+                return ROOT / rhs
+    return ROOT / "target"
+CACHE = _target_dir() / "release-data/models"
 RELEASE_HOSTS = (
     "https://gitee.com/qingjian-team/qingjian-models/releases/download",
     "https://github.com/qingjian-team/qingjian-models/releases/download",

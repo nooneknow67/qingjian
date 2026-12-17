@@ -38,11 +38,18 @@ pub fn assemble(spec: &AssemblySpec) -> Result<Engine, ServerError> {
     );
     let mut engine = Engine::new(dictionary).with_learner(Box::new(learner));
     if let Some((language, path)) = &spec.glossary {
-        engine = engine.with_translator(Box::new(load_glossary(
+        let mut translator = load_glossary(
             *language,
             path,
             spec.user.as_ref().map(UserDirs::learning).as_deref(),
-        )?));
+        )?;
+        // 离线 MT 兜底：模型目录就位时挂上，词典两级查不到的词/整句由本地模型翻译
+        if let Some(mt_dir) = &spec.mt_dir {
+            if let Some(mt) = qingjian_translate::MtTranslator::load(mt_dir, Language::Chinese, *language) {
+                translator.set_mt(Some(mt));
+            }
+        }
+        engine = engine.with_translator(Box::new(translator));
     }
     if let Some(user) = &spec.user {
         let records = user.records();

@@ -16,3 +16,7 @@ qingjian-format.workspace = true
 thiserror.workspace = true
 tracing.workspace = true
 zerocopy.workspace = true
+# 离线机器翻译引擎（Firefox Translations 模型，纯 CPU、纯 Rust）；只在模型文件就位时加载，缺文件则回退词典
+fxtranslate = { version = "0.5.1", default-features = false, features = ["mmap"] }
+memmap2.workspace = true
+

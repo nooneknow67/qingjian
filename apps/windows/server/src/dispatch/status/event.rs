@@ -16,6 +16,9 @@ pub enum StatusEvent {
     /// 点了「符」格或菜单里的「符号面板…」：打开符号面板。
     OpenSymbolPanel,
 
+    /// 二次开发：翻转「上屏译文 / 上屏汉字」模式，写回配置并热加载。
+    ToggleCommitTranslation,
+
     /// 菜单里点了「设置…」。
     OpenSettings,
 

@@ -716,6 +716,17 @@ impl Engine {
         self.shift_letter_compose = on;
     }
 
+    /// 切换「上屏译文」模式（二次开发）。开着时普通选词（空格 / 数字）上屏目标语言译文；
+    /// 关着时上屏候选汉字，与原版一致。学习与上下文链始终按汉字记录，不受影响。
+    pub fn set_commit_translation(&mut self, on: bool) {
+        self.commit_translation_on = on;
+    }
+
+    /// 当前是否处于「上屏译文」模式。
+    pub fn commits_translation(&self) -> bool {
+        self.commit_translation_on
+    }
+
     pub fn shift_letter_compose(&self) -> bool {
         self.shift_letter_compose
     }

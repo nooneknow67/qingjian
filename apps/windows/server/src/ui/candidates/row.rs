@@ -37,7 +37,7 @@ pub(crate) fn from_candidate(
         annotation.push((reading.clone(), Tone::Gloss));
     }
     if let Some(translation) = &candidate.translation {
-        for (i, sense) in translation.senses().iter().enumerate() {
+        for (i, sense) in translation.display_senses().iter().enumerate() {
             if i > 0 || !annotation.is_empty() {
                 annotation.push((" · ".to_owned(), Tone::Separator));
             }

@@ -21,6 +21,9 @@ pub enum IndicatorCommand {
     /// 打开符号面板。
     OpenSymbolPanel,
 
+    /// 二次开发：翻转「上屏译文 / 上屏汉字」模式。
+    ToggleCommitTranslation,
+
     /// 在屏幕坐标 `(x, y)` 弹出任务栏「中 / 英」图标右键菜单。
     /// 由 Server 在自己进程的窗口与线程里弹出，避免在宿主（如 `explorer.exe` / `InputHost.dll`）
     /// UI 线程跑模态菜单循环引起崩溃或任务栏卡死（#1232 / #1219 / #1261）。

@@ -24,6 +24,10 @@ impl Router {
             return;
         }
         let text = match target {
+            // 二次选择态：点译法格子按 sense 上屏；点普通候选走候选选词。
+            HitTarget::Candidate(offset) if self.in_sense_picker() => {
+                self.commit_picked_sense(offset)
+            }
             HitTarget::Candidate(offset) => self
                 .slot_index(offset + 1)
                 .and_then(|index| self.commit_index(index)),

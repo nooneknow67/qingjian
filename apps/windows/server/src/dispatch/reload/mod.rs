@@ -83,7 +83,18 @@ fn swap_translator(
         return false;
     };
     match assembly::load_glossary(language, &path, dirs.learning().as_deref()) {
-        Ok(glossary) => {
+        Ok(mut glossary) => {
+            // 热切换语言时把离线 MT 兜底一起挂上（与启动装配一致；模型目录缺则跳过）。
+            let mt_dir = root.join("data/mt");
+            if mt_dir.is_dir() {
+                if let Some(mt) = qingjian_translate::MtTranslator::load(
+                    &mt_dir,
+                    qingjian_core::Language::Chinese,
+                    language,
+                ) {
+                    glossary.set_mt(Some(mt));
+                }
+            }
             tracing::info!(language = language.code(), "释义表已切换");
             engine.set_translator(Box::new(glossary));
             true
@@ -267,6 +278,8 @@ impl Router {
         // 拼音侧与形码侧一起装配（双拼 / 注音 / 混输都在里面）
         self.reload_schemes(config);
         self.engine.set_traditional(config.general.traditional());
+        self.engine
+            .set_commit_translation(config.general.commit_translation);
         self.engine.set_learning(config.general.learning);
         self.engine
             .set_auto_phrase(config.auto_phrase.enabled, config.auto_phrase.max_chars);

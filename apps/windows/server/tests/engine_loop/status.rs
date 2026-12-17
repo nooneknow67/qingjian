@@ -219,6 +219,7 @@ fn indicator_show_menu_delivers_state_and_set_mode_updates_global_mode() {
             full_width: true,
             status_bar: true,
             update_available: false,
+            commit_translation: false,
         }]
     );
 
@@ -238,6 +239,7 @@ fn indicator_show_menu_delivers_state_and_set_mode_updates_global_mode() {
             full_width: false,
             status_bar: true,
             update_available: false,
+            commit_translation: false,
         })
     );
 }

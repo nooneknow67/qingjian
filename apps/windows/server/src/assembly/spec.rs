@@ -28,6 +28,9 @@ pub struct AssemblySpec {
     /// 语言模型；没有就退化成一元词频整句。
     pub language_model: Option<LanguageModelFiles>,
 
+    /// 离线 MT 模型目录（`<root>/data/mt`）；没有则不挂机器翻译兜底。
+    pub mt_dir: Option<PathBuf>,
+
     /// 随包领域词库目录。
     pub bundled_dicts_dir: Option<PathBuf>,
 
@@ -60,6 +63,7 @@ impl AssemblySpec {
             english_ipa: None,
             emoji: Vec::new(),
             language_model: None,
+            mt_dir: None,
             bundled_dicts_dir: None,
             dictionaries: DictionariesConfig::default(),
             bundled_codes_dir: None,

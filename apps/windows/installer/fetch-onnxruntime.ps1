@@ -25,7 +25,17 @@ $Packages = @(
 )
 
 $Repo  = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..')).Path
-$Dest  = Join-Path $Repo 'target\installer\onnxruntime'
+# 编译产物目录与 .cargo/config.toml 的 target-dir 一致（二次开发迁到 F 盘）。
+$Target = Join-Path $Repo 'target'
+$cfg = Join-Path $Repo '.cargo\config.toml'
+if (Test-Path $cfg) {
+  $text = Get-Content $cfg -Raw
+  if ($text -match 'target-dir\s*=\s*"([^"]+)"') {
+    $dir = $Matches[1] -replace '/', '\'
+    $Target = if ([IO.Path]::IsPathRooted($dir)) { $dir } else { Join-Path $Repo $dir }
+  }
+}
+$Dest  = Join-Path $Target 'installer\onnxruntime'
 $Stamp = Join-Path $Dest 'VERSION'
 if ((Test-Path $Stamp) -and ((Get-Content $Stamp -Raw).Trim() -eq $Stamp_Value)) {
     Write-Host "ONNX Runtime $Version 已在 $Dest" -ForegroundColor Cyan
